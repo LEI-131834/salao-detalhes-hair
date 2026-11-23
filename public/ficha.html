@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf3f1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ficha de anamnese capilar</title>
+  <link rel="icon" href="/img/favicon-48.png" type="image/png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/ficha.js" defer></script>
+</head>
+<body class="anam-body">
+  <main class="anam" id="anam" aria-live="polite">
+    <header class="anam-head">
+      <img class="anam-logo" src="/img/icon-192.png" alt="" width="72" height="72">
+      <p class="step-eyebrow" id="anam-shop"></p>
+      <h1 class="anam-title">Ficha de anamnese capilar</h1>
+    </header>
+    <p class="muted" id="anam-loading">A carregar…</p>
+    <p class="card anam-first" id="anam-first-note" hidden>É a sua primeira marcação: preencha esta ficha (cerca de 2 minutos) e o seu pedido é enviado logo a seguir.</p>
+    <form id="anam-form" class="anam-form" novalidate hidden>
+      <div class="anam-progress" id="anam-progress" aria-hidden="true"></div>
+      <p class="step-eyebrow" id="anam-step-label"></p>
+      <h2 class="anam-section-title" id="anam-section-title" tabindex="-1"></h2>
+      <p class="muted small" id="anam-section-intro"></p>
+      <div id="anam-fields" class="anam-fields"></div>
+      <div class="field field-check" id="anam-consent-box" hidden>
+        <input id="anam-consent" type="checkbox" aria-describedby="anam-consent-error">
+        <label for="anam-consent">Autorizo o salão a guardar estas respostas, incluindo dados de saúde, para preparar e acompanhar os meus tratamentos. Posso pedir para as consultar, corrigir ou apagar a qualquer momento (<a class="link" href="/privacidade" target="_blank" rel="noopener">política de privacidade</a>).</label>
+        <p class="field-error" id="anam-consent-error" role="alert"></p>
+      </div>
+      <!-- Honeypot anti-spam: invisível para pessoas -->
+      <div class="hp" aria-hidden="true"><label for="anam-website">Website</label><input id="anam-website" tabindex="-1" autocomplete="off"></div>
+      <p class="form-error" id="anam-error" role="alert"></p>
+      <div class="anam-actions">
+        <button type="button" class="btn btn-ghost" id="anam-prev" hidden>Anterior</button>
+        <button type="button" class="btn btn-primary" id="anam-next">Seguinte</button>
+      </div>
+    </form>
+    <section class="card anam-done" id="anam-done" hidden>
+      <h2 class="anam-section-title">Ficha enviada</h2>
+      <p id="anam-done-text">Obrigado! Recebemos as suas respostas e vão ficar guardadas na sua ficha no salão.</p>
+      <p><a class="link" id="anam-done-link" href="/" hidden>Voltar à página de marcações</a></p>
+      <p class="muted small">Se quiser alterar alguma resposta mais tarde, pode preencher a ficha outra vez: o salão fica com a mais recente.</p>
+    </section>
+    <p class="muted small anam-privacy">Só o salão vê estas respostas. Nunca enviamos palavras-passe nem dados de pagamento por aqui.</p>
+  </main>
+</body>
+</html>

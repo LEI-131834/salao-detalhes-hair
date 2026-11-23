@@ -1,0 +1,30 @@
+# Serviço systemd: arranca a app com o servidor e reinicia-a se falhar.
+# Instalado por deploy/instalar.sh em /etc/systemd/system/salao.service
+[Unit]
+Description=Salão - marcações online
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=salao
+Group=salao
+WorkingDirectory=/opt/salao
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+
+# Segurança: a app só pode escrever na pasta da base de dados
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/salao
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,30 @@
+node_modules/
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+backups/
+npm-debug.log*
+.DS_Store
+dist/
+.netlify/
+.claude/
+.env.*
+!.env.example
+capturas/
+brag-output/work/
+logo/work/
+
+salao-app.tar.gz
+
+# Vídeos e áudio de marketing ficam fora do git (pesados; continuam no disco)
+*.mp4
+*.mov
+*.wav
+*.mp3
+brag-output/
+brag-output-*/
+
+# Gerado (grafo do código)
+graphify-out/

@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf3f1">
+  <meta name="description" content="Peça a sua marcação online: escolha o serviço, a cabeleireira, o dia e a hora que prefere.">
+  <title>Marcações · Salão</title>
+  <link rel="icon" href="/img/favicon-48.png" type="image/png">
+  <link rel="icon" href="/img/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <meta property="og:image" content="/img/logo.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Salão">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="header-left">
+        <button type="button" class="back-btn" id="back-btn" aria-label="Voltar ao passo anterior" hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <a class="brand" href="/">
+          <img class="brand-logo js-logo" src="/img/logo-mark.svg" alt="" width="40" height="40">
+          <span class="brand-name" id="shop-name">Salão</span>
+        </a>
+      </div>
+      <nav class="tabs" id="main-tabs" aria-label="Secções" hidden>
+        <button type="button" class="icon-btn settings-btn" id="settings-btn" aria-label="Definições" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- ================= ÁREA DO CLIENTE ================= -->
+    <section id="view-book" class="wrap view" aria-label="Marcação">
+      <div class="summary-bar" id="summary-bar" hidden></div>
+
+      <!-- A sua marcação (link do email): ver, remarcar ou cancelar -->
+      <section class="step" id="step-manage" aria-labelledby="mg-title" hidden>
+        <p class="step-eyebrow" id="mg-eyebrow">A sua marcação</p>
+        <h1 id="mg-title" class="step-title" tabindex="-1">A sua marcação</h1>
+        <p class="step-sub" id="mg-sub"></p>
+        <div class="card mg-proposal" id="mg-proposal" hidden>
+          <p class="mg-proposal-eyebrow">O salão propõe outra hora</p>
+          <p class="mg-proposal-when" id="mg-proposal-when"></p>
+          <p class="muted small">A hora que pediu não está disponível. Esta fica confirmada assim que aceitar. Se não lhe der jeito, escolha outra hora e o salão responde.</p>
+          <div class="mg-proposal-actions">
+            <button type="button" class="btn btn-primary btn-block" id="mg-proposal-yes">Aceitar esta hora</button>
+            <button type="button" class="btn btn-ghost btn-block" id="mg-proposal-no">Não me dá jeito: escolher outra hora</button>
+          </div>
+        </div>
+        <div class="card mg-card"><dl class="review-list" id="mg-details"></dl></div>
+        <div class="card loyalty-card" id="mg-loyalty" hidden></div>
+        <p class="mg-note" id="mg-note"></p>
+        <p class="form-error" id="mg-error" role="alert"></p>
+        <div class="mg-actions" id="mg-actions">
+          <button type="button" class="btn btn-primary btn-block" id="mg-reschedule">Mudar dia ou hora</button>
+          <button type="button" class="btn btn-ghost btn-block mg-cancel" id="mg-cancel">Cancelar marcação</button>
+        </div>
+        <a class="btn btn-ghost btn-block" id="mg-new" href="/" hidden>Fazer uma nova marcação</a>
+      </section>
+
+      <!-- Página de apresentação (pode ser desligada nas Definições) -->
+      <section class="step home" id="step-home" aria-labelledby="home-title" hidden>
+        <div class="home-hero">
+          <img class="home-logo js-logo" src="/img/logo-mark.svg" alt="" width="84" height="84">
+          <h1 id="home-title" class="home-name js-shop-name" tabindex="-1">Salão</h1>
+          <p class="hero-tag" id="home-tag"></p>
+          <p class="home-about" id="home-about"></p>
+          <button type="button" class="btn btn-primary home-cta js-book">Marcar agora</button>
+        </div>
+        <div class="home-perks" id="home-perks"></div>
+        <section class="home-sec" id="home-gallery-sec" hidden>
+          <h2 class="home-h2">Os nossos cortes</h2>
+          <div class="home-gallery" id="home-gallery"></div>
+        </section>
+        <section class="home-sec" id="home-team-sec" hidden>
+          <h2 class="home-h2">A equipa</h2>
+          <div class="home-team" id="home-team"></div>
+        </section>
+        <section class="home-sec" id="home-prices-sec">
+          <h2 class="home-h2">Preços</h2>
+          <ul class="home-prices" id="home-prices"></ul>
+        </section>
+        <section class="home-sec" id="home-hours-sec">
+          <h2 class="home-h2">Horário</h2>
+          <ul class="home-hours" id="home-hours"></ul>
+        </section>
+        <section class="home-sec" id="home-where-sec">
+          <h2 class="home-h2">Onde estamos</h2>
+          <p class="home-address" id="home-address"></p>
+          <div class="home-map" id="home-map"></div>
+          <div class="home-links" id="home-links"></div>
+        </section>
+        <div class="home-sticky"><button type="button" class="btn btn-primary btn-block js-book">Marcar agora</button></div>
+      </section>
+
+      <!-- Passo 2: serviço -->
+      <section class="step" id="step-2" aria-labelledby="s2-title">
+        <div class="hero-mark">
+          <img class="hero-logo js-logo" src="/img/logo-mark.svg" alt="" width="76" height="76">
+          <h1 class="hero-name js-shop-name">Salão</h1>
+          <p class="hero-tag" id="hero-tag">Cabelo, cor e cuidado</p>
+        </div>
+        <p class="step-eyebrow js-step-count"></p>
+        <h2 id="s2-title" class="step-title" tabindex="-1">Que serviço deseja?</h2>
+        <p class="step-sub" id="svc-sub">Preço e duração à vista.</p>
+        <div id="services" class="service-list" aria-busy="true">
+          <p class="muted loading">A carregar serviços…</p>
+        </div>
+        <!-- Vários serviços: barra para continuar com os escolhidos -->
+        <div class="svc-bar" id="svc-bar" hidden><span class="svc-bar-text" id="svc-bar-text"></span><button type="button" class="btn btn-primary" id="svc-continue">Continuar</button></div>
+      </section>
+
+      <!-- Passo 3: cabeleireira -->
+      <section class="step" id="step-3" aria-labelledby="s3-title" hidden>
+        <p class="step-eyebrow js-step-count"></p>
+        <h2 id="s3-title" class="step-title" tabindex="-1">Com quem prefere?</h2>
+        <p class="step-sub" id="s3-sub">Escolha a sua cabeleireira preferida ou deixe ao critério do salão.</p>
+        <div id="barbers" class="barber-list" aria-busy="true">
+          <p class="muted loading">A carregar cabeleireiras…</p>
+        </div>
+      </section>
+
+      <!-- Passo 4: dia -->
+      <section class="step" id="step-4" aria-labelledby="s4-title" hidden>
+        <p class="step-eyebrow js-step-count"></p>
+        <h2 id="s4-title" class="step-title" tabindex="-1">Escolha o dia</h2>
+        <p class="request-note js-request-note" hidden>Isto é um <strong>pedido de marcação</strong>: escolha o que lhe dá mais jeito e o salão confirma <span class="js-via">por email</span> consoante a disponibilidade.</p>
+        <div class="calendar" id="calendar">
+          <div class="cal-head">
+            <button type="button" class="icon-btn" id="cal-prev" aria-label="Mês anterior">‹</button>
+            <p class="cal-month" id="cal-month" aria-live="polite"></p>
+            <button type="button" class="icon-btn" id="cal-next" aria-label="Mês seguinte">›</button>
+          </div>
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+          </div>
+          <div class="cal-grid" id="cal-grid" role="grid" aria-labelledby="cal-month"></div>
+          <p class="cal-legend muted" id="cal-legend"><span class="dot dot-free"></span> com horas livres <span class="dot dot-off"></span> fechado ou sem vagas</p>
+        </div>
+      </section>
+
+      <!-- Passo 5: hora -->
+      <section class="step" id="step-5" aria-labelledby="s5-title" hidden>
+        <p class="step-eyebrow js-step-count"></p>
+        <h2 id="s5-title" class="step-title" tabindex="-1">Escolha a hora</h2>
+        <p class="muted" id="slots-date"></p>
+        <p class="request-note js-request-note" hidden>Isto é um <strong>pedido de marcação</strong>: escolha o que lhe dá mais jeito e o salão confirma <span class="js-via">por email</span> consoante a disponibilidade.</p>
+        <div id="slots" class="slot-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- Passo 6: confirmar -->
+      <section class="step" id="step-6" aria-labelledby="s6-title" hidden>
+        <p class="step-eyebrow js-step-count"></p>
+        <h2 id="s6-title" class="step-title" tabindex="-1">Confirme a marcação</h2>
+        <div class="card">
+          <dl class="review-list" id="review-details"></dl>
+        </div>
+        <form id="client-form" class="card form client-card" novalidate>
+          <h3 class="client-title">Os seus dados</h3>
+          <p class="muted small resched-note" id="resched-note">A marcação muda para o dia e a hora acima. Vai receber a confirmação <span class="js-via">por email</span>.</p>
+          <div class="field">
+            <label for="f-name">Nome</label>
+            <input id="f-name" name="name" autocomplete="name" required minlength="2" maxlength="80" aria-describedby="e-name">
+            <p class="field-error" id="e-name" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="f-phone">Telemóvel</label>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="912 345 678" aria-describedby="e-phone">
+            <p class="field-error" id="e-phone" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" aria-describedby="e-email">
+            <p class="field-error" id="e-email" role="alert"></p>
+          </div>
+          <!-- Honeypot anti-spam: invisível para pessoas -->
+          <div class="hp" aria-hidden="true">
+            <label for="f-website">Website</label>
+            <input id="f-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="field field-check">
+            <input id="f-consent" name="consent" type="checkbox" required aria-describedby="e-consent">
+            <label for="f-consent">Aceito os <a class="link" href="/privacidade" target="_blank" rel="noopener">termos e a política de privacidade</a>.</label>
+            <p class="field-error" id="e-consent" role="alert"></p>
+          </div>
+          <p class="form-error" id="booking-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block" id="booking-submit">Confirmar marcação</button>
+        </form>
+      </section>
+
+      <!-- Passo 7: feito -->
+      <section class="step" id="step-7" aria-labelledby="s7-title" hidden>
+        <div class="done-mark" aria-hidden="true">
+          <svg viewBox="0 0 80 80" width="88" height="88">
+            <defs><linearGradient id="dm-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9cf8a"/><stop offset=".55" stop-color="#c9a24d"/><stop offset="1" stop-color="#9a7424"/></linearGradient></defs>
+            <circle class="dm-ring" cx="40" cy="40" r="30" fill="none" stroke="url(#dm-g)" stroke-width="2"/>
+            <path class="dm-check" d="M27 41 L36 50 L54 31" fill="none" stroke="url(#dm-g)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="dm-spark dm-spark-1" d="M64 12l1.6 4.4 4.4 1.6-4.4 1.6L64 24l-1.6-4.4L58 18l4.4-1.6z" fill="url(#dm-g)"/>
+            <path class="dm-spark dm-spark-2" d="M14 58l1 2.8 2.8 1-2.8 1L14 65.6l-1-2.8-2.8-1 2.8-1z" fill="url(#dm-g)"/>
+          </svg>
+        </div>
+        <h2 id="s7-title" class="step-title done-title" tabindex="-1">Está marcado. <span class="script">Até já!</span></h2>
+        <p class="ticket-pending" id="confirm-pending" hidden>O seu pedido foi enviado ao salão, mas <strong>ainda não está confirmado</strong>. Vamos ver a nossa disponibilidade e respondemos <span class="js-via">por email</span> o mais depressa possível.</p>
+        <div class="card done-card">
+          <p class="done-eyebrow" id="confirm-eyebrow">Marcação confirmada</p>
+          <dl class="review-list" id="confirm-details"></dl>
+        </div>
+        <div class="done-actions">
+          <a class="btn btn-ghost btn-block done-manage" id="done-manage" href="#" hidden>Ver, alterar ou cancelar</a>
+          <p class="done-contact" id="done-contact">Para alterar ou cancelar, contacte o salão.</p>
+          <button type="button" class="btn btn-primary btn-block" id="book-again">Fazer outra marcação</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= ÁREA DE GESTÃO ================= -->
+    <section id="view-admin" class="wrap view" aria-labelledby="admin-title" hidden>
+      <h1 id="admin-title" class="admin-h1">Gestão</h1>
+      <div class="subtabs" role="tablist" aria-label="Gestão">
+        <button type="button" role="tab" class="subtab" data-panel="agenda" aria-selected="true">Agenda</button>
+        <button type="button" role="tab" class="subtab" data-panel="manual" aria-selected="false">Nova marcação</button>
+        <button type="button" role="tab" class="subtab" data-panel="blocks" aria-selected="false">Bloqueios</button>
+        <button type="button" role="tab" class="subtab" data-panel="clients" aria-selected="false">Clientes</button>
+        <button type="button" role="tab" class="subtab" data-panel="reports" aria-selected="false">Relatórios</button>
+      </div>
+
+      <!-- Definições -->
+      <section class="panel" id="panel-settings" aria-label="Definições" hidden>
+        <nav class="settings-menu" aria-label="Definições">
+          <button type="button" class="settings-item owner-only" data-open="barbers">
+            <span><strong>Cabeleireiras</strong><small>Equipa, especialidades e dias de folga</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="settings-item owner-only" data-open="services">
+            <span><strong>Serviços</strong><small>Nomes, durações e preços</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="settings-item plan-stock" data-open="stock">
+            <span><strong>Stock de produtos</strong><small>Tintas, oxidantes e máscaras: o que usou, o que chegou e avisos de fim</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="settings-item owner-only" data-open="extras">
+            <span><strong id="ex-menu-title">Página, fidelização e vales</strong><small id="ex-menu-sub">Página de apresentação, galeria, cartão de fidelização, vales e vários serviços</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="settings-item owner-only" data-open="messages">
+            <span><strong>Confirmações, lembretes e faltas</strong><small>Emails à cliente, alterações pela cliente e faltas</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="settings-item owner-only" data-open="reviews">
+            <span><strong>Avaliações no Google</strong><small id="nav-reviews-sub">Pedidos automáticos por email e por WhatsApp</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="settings-item owner-only" data-open="hours">
+            <span><strong>Horário e regras</strong><small>Dias, horas de abertura e marcações online</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="settings-item barber-only" data-open="profile">
+            <span><strong>O meu perfil</strong><small>Foto, folgas, horário e serviços que faço</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="settings-item" data-open="notifications">
+            <span><strong>Notificações</strong><small>Avisos no telemóvel a cada marcação</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="settings-item" data-open="account">
+            <span><strong>Conta e segurança</strong><small>Palavra-passe e verificação em dois passos</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </nav>
+        <div class="settings-menu owner-only">
+          <label class="settings-item settings-switch" for="approval-toggle">
+            <span><strong>Pedidos de marcação</strong><small>Ligado: as clientes não veem a agenda, só pedem o dia e a hora que preferem, e o salão aceita ou recusa. Desligado: as clientes veem as horas livres e a marcação fica logo confirmada.</small></span>
+            <input type="checkbox" id="approval-toggle" role="switch">
+          </label>
+        </div>
+        <button type="button" class="btn btn-danger-solid btn-block logout-btn" id="logout-btn">Terminar sessão</button>
+      </section>
+
+      <!-- Agenda -->
+      <section class="panel" id="panel-agenda" role="tabpanel" aria-label="Agenda">
+        <!-- Só aparece enquanto as notificações não estiverem ativas neste telemóvel -->
+        <div class="push-card card" id="push-prompt" hidden>
+          <div class="push-text">
+            <p class="push-title">Ativar notificações</p>
+            <p class="muted small" id="push-prompt-text"></p>
+          </div>
+          <div class="push-actions">
+            <button type="button" class="btn btn-small btn-primary" id="push-prompt-enable" hidden>Ativar</button>
+          </div>
+        </div>
+        <section class="card review-card approval-card" id="approval-card" aria-labelledby="approval-title" hidden>
+          <h2 class="review-title" id="approval-title">Pedidos por aceitar <span class="review-count" id="approval-count"></span></h2>
+          <p class="muted small">Pedidos feitos no site. Ao aceitar ou recusar, a cliente é avisada <span class="js-via">por email</span>. Os pedidos não ocupam a agenda até serem aceites.</p>
+          <div class="approval-list" id="approval-list"></div>
+          <div class="approval-stale" id="approval-stale" hidden>
+            <h3 class="cl-hist-title">Já passaram, por tratar</h3>
+            <p class="muted small">Pedidos que ninguém aceitou nem recusou e cuja hora já passou. Recuse-os para os arquivar.</p>
+            <div class="approval-list" id="approval-stale-list"></div>
+          </div>
+        </section>
+        <nav class="team-tabs" id="ag-barbers" aria-label="Agenda de quem" hidden></nav>
+        <div class="agenda-toolbar">
+          <div class="seg" role="group" aria-label="Vista">
+            <button type="button" class="seg-btn" data-range="upcoming" aria-pressed="true">Próximas</button>
+            <button type="button" class="seg-btn" data-range="day" aria-pressed="false">Dia</button>
+            <button type="button" class="seg-btn" data-range="week" aria-pressed="false">Semana</button>
+            <button type="button" class="seg-btn" data-range="month" aria-pressed="false">Mês</button>
+          </div>
+          <div class="agenda-nav">
+            <button type="button" class="icon-btn" id="ag-prev" aria-label="Anterior">‹</button>
+            <button type="button" class="btn btn-small btn-ghost" id="ag-today">Hoje</button>
+            <button type="button" class="icon-btn" id="ag-next" aria-label="Seguinte">›</button>
+          </div>
+        </div>
+        <p class="agenda-range" id="ag-range" aria-live="polite"></p>
+        <div id="agenda" class="agenda"></div>
+        <div class="ag-summary" id="ag-summary" hidden></div>
+        <section class="card review-card" id="review-card" aria-labelledby="review-title" hidden>
+          <h2 class="review-title" id="review-title">Por pedir avaliação <span class="review-count" id="review-count"></span></h2>
+          <p class="muted small">Clientes atendidos nos últimos 7 dias. O WhatsApp abre com a mensagem pronta; é só enviar.</p>
+          <ul class="review-req-list" id="review-list"></ul>
+        </section>
+      </section>
+
+      <!-- Nova marcação manual -->
+      <section class="panel" id="panel-manual" role="tabpanel" aria-label="Nova marcação" hidden>
+        <form id="manual-form" class="form card" novalidate>
+          <h2 class="panel-title" id="manual-title">Nova marcação manual</h2>
+          <p class="muted small" id="manual-hint">Para clientes que ligam, mandam mensagem ou aparecem no salão. Só o nome é obrigatório.</p>
+          <div class="grid-2">
+            <div class="field"><label for="m-barber">Cabeleireira</label><select id="m-barber" name="barberId" required></select></div>
+            <div class="field"><label for="m-service">Serviço</label><select id="m-service" name="serviceId" required></select></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="m-date">Dia</label><input id="m-date" name="date" type="date" required></div>
+            <div class="field"><label for="m-time">Hora</label><input id="m-time" name="time" type="time" step="300" required></div>
+          </div>
+          <div class="field">
+            <p class="label-like" id="m-slots-label">Horas livres nesse dia</p>
+            <div id="m-slots" class="slot-grid slot-grid-small" aria-labelledby="m-slots-label"></div>
+          </div>
+          <div class="field"><label for="m-name">Nome da cliente</label><input id="m-name" name="name" required maxlength="80" autocomplete="off"></div>
+          <div class="grid-2">
+            <div class="field"><label for="m-phone">Telemóvel <span class="opt">(opcional)</span></label><input id="m-phone" name="phone" type="tel" inputmode="tel" autocomplete="off"></div>
+            <div class="field"><label for="m-email">Email <span class="opt">(opcional)</span></label><input id="m-email" name="email" type="email" autocomplete="off"></div>
+          </div>
+          <div class="field"><label for="m-notes">Notas <span class="opt">(opcional)</span></label><input id="m-notes" name="notes" maxlength="300" autocomplete="off"></div>
+          <div class="grid-2 repeat-row" id="m-repeat-row">
+            <div class="field"><label for="m-repeat">Repetir</label>
+              <select id="m-repeat">
+                <option value="0">Não repetir</option>
+                <option value="1">Todas as semanas</option>
+                <option value="2">De 2 em 2 semanas</option>
+                <option value="3">De 3 em 3 semanas</option>
+                <option value="4">De 4 em 4 semanas</option>
+                <option value="5">De 5 em 5 semanas</option>
+                <option value="6">De 6 em 6 semanas</option>
+                <option value="8">De 8 em 8 semanas</option>
+              </select>
+            </div>
+            <div class="field" id="m-count-field" hidden><label for="m-count">Quantas vezes</label>
+              <select id="m-count"><option value="2">2 vezes</option><option value="3">3 vezes</option><option value="4" selected>4 vezes</option><option value="6">6 vezes</option><option value="8">8 vezes</option><option value="10">10 vezes</option><option value="12">12 vezes</option></select>
+            </div>
+          </div>
+          <p class="form-error" id="manual-error" role="alert"></p>
+          <div class="step-actions">
+            <button type="button" class="btn btn-ghost" id="manual-cancel-edit" hidden>Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="manual-submit">Guardar marcação</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Bloqueios -->
+      <section class="panel" id="panel-blocks" role="tabpanel" aria-label="Bloqueios" hidden>
+        <form id="block-form" class="form card" novalidate>
+          <h2 class="panel-title">Bloquear horário</h2>
+          <div class="field"><label for="b-barber">Para quem</label><select id="b-barber" name="barberId"></select></div>
+          <fieldset class="radio-row">
+            <legend>Tipo</legend>
+            <label><input type="radio" name="kind" value="hours" checked> Algumas horas (almoço, consulta, saída…)</label>
+            <label><input type="radio" name="kind" value="days"> Dias inteiros (folga, férias)</label>
+          </fieldset>
+          <div class="kind-hours">
+            <div class="field"><label for="b-date">Dia</label><input id="b-date" name="date" type="date"></div>
+            <div class="grid-2">
+              <div class="field"><label for="b-from">Das</label><input id="b-from" name="from" type="time" step="300"></div>
+              <div class="field"><label for="b-to">Às</label><input id="b-to" name="to" type="time" step="300"></div>
+            </div>
+          </div>
+          <div class="kind-days" hidden>
+            <div class="grid-2">
+              <div class="field"><label for="b-start">De</label><input id="b-start" name="startDate" type="date"></div>
+              <div class="field"><label for="b-end">Até (inclusive)</label><input id="b-end" name="endDate" type="date"></div>
+            </div>
+          </div>
+          <div class="field"><label for="b-reason">Motivo <span class="opt">(opcional, só para si)</span></label><input id="b-reason" name="reason" maxlength="120"></div>
+          <p class="form-error" id="block-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary">Bloquear</button>
+        </form>
+        <h2 class="panel-title">Bloqueios futuros</h2>
+        <ul id="blocks" class="plain-list"></ul>
+      </section>
+
+      <!-- Página, fidelização e vales -->
+      <section class="panel" id="panel-extras" role="tabpanel" aria-label="Página, fidelização e vales" hidden>
+        <p class="muted small panel-lede plan-extras">Ligue só o que quer usar. Tudo pode ser desligado a qualquer momento.</p>
+        <form id="extras-form" class="form" novalidate>
+          <div class="card rv-card plan-extras">
+            <label class="rv-switch settings-switch" for="ex-landing">
+              <span><strong>Página de apresentação</strong><small>Antes de marcar, a cliente vê fotos, equipa, preços, horário, morada com mapa e contactos</small></span>
+              <input type="checkbox" id="ex-landing" role="switch">
+            </label>
+            <div class="field ex-landing-opts"><label for="ex-about">Sobre nós <span class="opt">(opcional)</span></label>
+              <textarea id="ex-about" rows="3" maxlength="1200" placeholder="Ex.: Salão de cabeleireiro desde 2015. Cortes, cor, madeixas e tratamentos, num espaço tranquilo."></textarea></div>
+          </div>
+          <div class="card rv-card plan-extras">
+            <label class="rv-switch settings-switch" for="ex-loyalty">
+              <span><strong>Cartão de fidelização</strong><small>Automático: cada visita conta. A cliente vê os carimbos no talão; na agenda aparece quando tem um corte grátis</small></span>
+              <input type="checkbox" id="ex-loyalty" role="switch">
+            </label>
+            <div class="field ex-loyalty-opts"><label for="ex-every">Corte grátis</label><select id="ex-every"></select></div>
+          </div>
+          <div class="card rv-card plan-extras">
+            <label class="rv-switch settings-switch" for="ex-vouchers">
+              <span><strong>Vales de oferta</strong><small>Crie vales em Clientes → Vales, com uma página para imprimir ou enviar; usam-se ao cobrar</small></span>
+              <input type="checkbox" id="ex-vouchers" role="switch">
+            </label>
+            <div class="field ex-voucher-opts"><label for="ex-months">Validade dos vales</label><select id="ex-months"></select></div>
+          </div>
+          <div class="card rv-card">
+            <label class="rv-switch settings-switch" for="ex-multi">
+              <span><strong>Vários serviços na mesma marcação</strong><small>Ex.: corte + sobrancelha. A cliente escolhe vários; a duração e o preço somam-se</small></span>
+              <input type="checkbox" id="ex-multi" role="switch">
+            </label>
+          </div>
+          <div class="card rv-card">
+            <label class="rv-switch settings-switch" for="ex-barber">
+              <span><strong>As clientes escolhem a cabeleireira</strong><small>Desligado: a cliente só escolhe o serviço, o dia e a hora, e o salão atribui a cabeleireira</small></span>
+              <input type="checkbox" id="ex-barber" role="switch">
+            </label>
+          </div>
+          <div class="card rv-card">
+            <label class="rv-switch settings-switch" for="ex-prices">
+              <span><strong>As clientes veem os preços</strong><small>Desligado: a lista de serviços, o resumo, a marcação e os emails não mostram preços. A gestão continua a vê-los</small></span>
+              <input type="checkbox" id="ex-prices" role="switch">
+            </label>
+          </div>
+          <div class="card rv-card">
+            <label class="rv-switch settings-switch" for="ex-ficha">
+              <span><strong>Ficha de anamnese na primeira marcação</strong><small>Ligado: quem marca pela primeira vez preenche primeiro a ficha sobre o cabelo (a marcação só é enviada depois). Fica na ficha da cliente</small></span>
+              <input type="checkbox" id="ex-ficha" role="switch">
+            </label>
+          </div>
+          <p class="form-error" id="extras-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block">Guardar</button>
+        </form>
+        <div class="card gallery-admin plan-extras">
+          <h2 class="panel-title">Galeria de cortes</h2>
+          <p class="muted small">Aparece na página de apresentação. Fotos quadradas: escolha, centre e aproxime.</p>
+          <div class="ga-grid" id="ga-grid"></div>
+          <button type="button" class="btn btn-ghost btn-block" id="ga-add">Adicionar foto</button>
+        </div>
+      </section>
+
+      <!-- Confirmações, lembretes e faltas -->
+      <section class="panel" id="panel-messages" role="tabpanel" aria-label="Confirmações, lembretes e faltas" hidden>
+        <p class="muted small panel-lede" id="msg-lede">Avisos automáticos à cliente (por WhatsApp, se estiver ligado, senão por email) e o que a cliente pode fazer sozinha. Menos faltas e menos telefonemas.</p>
+        <p class="rv-status" id="wa-status" hidden></p>
+        <form id="messages-form" class="form" novalidate>
+          <p class="rv-status" id="msg-email-status"></p>
+          <div class="card rv-card">
+            <label class="rv-switch settings-switch" for="msg-confirm">
+              <span><strong id="msg-confirm-title">Email de confirmação</strong><small>Logo a seguir a marcar, com o botão para a cliente ver, mudar ou cancelar a marcação</small></span>
+              <input type="checkbox" id="msg-confirm" role="switch">
+            </label>
+          </div>
+          <div class="card rv-card">
+            <label class="rv-switch settings-switch" for="msg-reminder">
+              <span><strong id="msg-reminder-title">Lembrete por email</strong><small>Antes da marcação, com o botão para mudar ou cancelar (quem marca já em cima da hora não recebe)</small></span>
+              <input type="checkbox" id="msg-reminder" role="switch">
+            </label>
+            <div class="field msg-reminder-opts"><label for="msg-reminder-hours">Enviar</label><select id="msg-reminder-hours"></select></div>
+          </div>
+          <div class="card rv-card">
+            <div class="field">
+              <label for="msg-change">A cliente pode mudar ou cancelar online</label>
+              <select id="msg-change"></select>
+              <p class="hint">Depois deste prazo, a página da marcação pede para ligar para o salão.</p>
+            </div>
+          </div>
+          <div class="card rv-card">
+            <div class="field">
+              <label for="msg-noshow">Faltas</label>
+              <select id="msg-noshow"></select>
+              <p class="hint">Na agenda, depois da hora, marque "Não apareceu". Quem atingir o limite (no último ano) já não consegue marcar online e tem de ligar.</p>
+            </div>
+          </div>
+          <p class="form-error" id="messages-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block">Guardar</button>
+        </form>
+      </section>
+
+      <!-- Avaliações no Google -->
+      <section class="panel" id="panel-reviews" role="tabpanel" aria-label="Avaliações no Google" hidden>
+        <p class="muted small panel-lede" id="rv-lede">Depois do corte, a cliente recebe <strong>um único pedido</strong> para avaliar o salão no Google: por email automático, por WhatsApp (enviado por si com um toque) ou pelos dois, sem nunca repetir. Mais avaliações = mais clientes novos no Google Maps.</p>
+        <form id="reviews-form" class="form" novalidate>
+          <div class="card rv-card">
+            <h2 class="panel-title">Link de avaliação</h2>
+            <div class="field">
+              <label for="rv-url">Link do Google</label>
+              <input id="rv-url" name="url" type="url" inputmode="url" placeholder="https://g.page/r/…/review" autocomplete="off" aria-describedby="rv-url-help">
+              <p class="hint" id="rv-url-help">Abre logo a janela das estrelas. Como obter: no Google, com a conta dona do perfil do salão, pesquise o nome do salão → <strong>Pedir avaliações</strong> → copiar o link.</p>
+            </div>
+            <a class="link small" id="rv-url-test" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir o link para testar</a>
+          </div>
+
+          <div class="card rv-card" id="rv-email-card">
+            <label class="rv-switch settings-switch" for="rv-email">
+              <span><strong>Email automático</strong><small>Sai sozinho algumas horas depois do fim do serviço, para quem deixou o email</small></span>
+              <input type="checkbox" id="rv-email" name="emailEnabled" role="switch">
+            </label>
+            <div class="field rv-email-opts">
+              <label for="rv-delay">Enviar</label>
+              <select id="rv-delay" name="delayHours"></select>
+            </div>
+            <p class="rv-status" id="rv-email-status"></p>
+            <details class="rv-preview"><summary>Ver o email</summary><p class="rv-subject" id="rv-email-subject"></p><pre id="rv-email-text"></pre></details>
+          </div>
+
+          <div class="card rv-card">
+            <p class="rv-switch"><span><strong>Pedir por WhatsApp</strong><small>Na Agenda aparece a lista "Por pedir avaliação" das clientes atendidas; um toque abre o WhatsApp com a mensagem já escrita. Não gasta mensagens do plano.</small></span></p>
+            <details class="rv-preview"><summary>Ver a mensagem</summary><pre id="rv-wa-text"></pre></details>
+          </div>
+
+          <p class="muted small rv-stats" id="rv-stats"></p>
+          <p class="form-error" id="reviews-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block">Guardar</button>
+        </form>
+      </section>
+
+      <!-- O meu perfil (cabeleireira): foto, especialidade, folgas, horário e serviços -->
+      <section class="panel" id="panel-profile" role="tabpanel" aria-label="O meu perfil" hidden>
+        <p class="muted small panel-lede">É isto que as clientes veem quando o escolhem: a foto, a especialidade, os serviços que faz e as horas em que está livre.</p>
+        <div class="card my-photo" id="my-photo-card">
+          <h2 class="panel-title">A minha foto</h2>
+          <div class="my-photo-row" id="my-photo-row"></div>
+        </div>
+        <form id="profile-form" class="form card br-row" novalidate>
+          <div class="field"><label for="pf-name">Nome</label><input id="pf-name" name="name" maxlength="40" autocomplete="off" required></div>
+          <div class="field"><label for="pf-spec">Especialidade</label><input id="pf-spec" name="specialty" maxlength="80" autocomplete="off" placeholder="Ex.: madeixas e coloração"></div>
+          <fieldset class="days-off"><legend>Folga semanal</legend><div class="days-off-row" id="pf-days"></div></fieldset>
+          <div id="pf-schedule"></div>
+          <div id="pf-services"></div>
+          <p class="form-error" id="profile-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block">Guardar</button>
+        </form>
+      </section>
+
+      <!-- Cabeleireiras -->
+      <section class="panel" id="panel-barbers" role="tabpanel" aria-label="Cabeleireiras" hidden>
+        <p class="muted small panel-lede">Cada cabeleireira com acesso entra na gestão com a sua palavra-passe e só vê a sua agenda; quem tem acesso total entra com a palavra-passe da gestão e vê tudo. As clientes escolhem entre as cabeleireiras ativas, pela ordem desta lista. A folga semanal soma-se ao horário do salão; para férias ou faltas pontuais use os Bloqueios.</p>
+        <div id="barbers-admin"></div>
+        <form id="barber-new" class="form card" novalidate>
+          <h2 class="panel-title">Nova cabeleireira</h2>
+          <div class="grid-2">
+            <div class="field"><label for="br-name">Nome</label><input id="br-name" name="name" maxlength="40" required autocomplete="off"></div>
+            <div class="field"><label for="br-spec">Especialidade <span class="opt">(opcional)</span></label><input id="br-spec" name="specialty" maxlength="80" autocomplete="off" placeholder="Ex.: madeixas e coloração"></div>
+          </div>
+          <fieldset class="days-off"><legend>Folga semanal</legend><div class="days-off-row" id="br-days"></div></fieldset>
+          <label class="check-inline"><input type="checkbox" name="isOwner"> Acesso total (vê e gere tudo)</label>
+          <p class="form-error" id="barber-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary">Adicionar cabeleireira</button>
+        </form>
+      </section>
+
+      <!-- Clientes -->
+      <section class="panel" id="panel-clients" role="tabpanel" aria-label="Clientes" hidden>
+        <div class="seg cl-seg" id="cl-seg" role="group" aria-label="Ver" hidden>
+          <button type="button" class="seg-btn" data-view="clients" aria-pressed="true">Clientes</button>
+          <button type="button" class="seg-btn" data-view="vouchers" aria-pressed="false">Vales de oferta</button>
+        </div>
+        <div id="vouchers-view" hidden>
+          <form class="card form" id="voucher-form" novalidate>
+            <h2 class="panel-title">Novo vale de oferta</h2>
+            <div class="grid-2">
+              <div class="field"><label for="vo-amount">Valor (€)</label><input id="vo-amount" name="amount" inputmode="decimal" placeholder="25" autocomplete="off"></div>
+              <div class="field"><label for="vo-recipient">Para <span class="opt">(opcional)</span></label><input id="vo-recipient" name="recipient" maxlength="60" autocomplete="off"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label for="vo-buyer">Oferta de <span class="opt">(opcional)</span></label><input id="vo-buyer" name="buyer" maxlength="60" autocomplete="off"></div>
+              <div class="field"><label for="vo-notes">Notas <span class="opt">(só para si)</span></label><input id="vo-notes" name="notes" maxlength="200" autocomplete="off"></div>
+            </div>
+            <p class="form-error" id="voucher-error" role="alert"></p>
+            <button type="submit" class="btn btn-primary">Criar vale</button>
+          </form>
+          <div id="vo-list"></div>
+        </div>
+        <div id="clients-list-view">
+          <div class="card cl-debts" id="cl-debts" hidden></div>
+          <div class="field client-search"><label for="cl-q" class="sr-only">Procurar cliente</label>
+            <input id="cl-q" type="search" placeholder="Procurar por nome, telemóvel ou email" autocomplete="off"></div>
+          <p class="muted small" id="cl-count"></p>
+          <div class="client-list" id="cl-list"></div>
+          <button type="button" class="btn btn-ghost btn-block cl-more" id="cl-more" hidden>Ver mais clientes</button>
+        </div>
+        <div id="client-view" hidden>
+          <button type="button" class="link-btn cl-back" id="cl-back">‹ Todas as clientes</button>
+          <div class="card cl-card">
+            <h2 class="panel-title" id="cl-name"></h2>
+            <p class="cl-contacts" id="cl-contacts"></p>
+            <p class="cl-alert" id="cl-alert" role="note" hidden></p>
+            <p class="cl-owed" id="cl-owed" role="note" hidden></p>
+            <div class="cl-stats" id="cl-stats"></div>
+            <div class="cl-actions" id="cl-actions"></div>
+          </div>
+          <div class="card loyalty-card" id="cl-loyalty" hidden></div>
+          <div class="card anam-notes" id="cl-anam">
+            <h3 class="cl-notes-title">Ficha de anamnese capilar</h3>
+            <div id="cl-anam-body"></div>
+            <div class="anam-link-row">
+              <button type="button" class="btn btn-small btn-ghost" id="cl-anam-copy">Copiar link da ficha</button>
+              <span class="muted small">Envie este link à cliente para ela preencher no telemóvel.</span>
+            </div>
+          </div>
+          <form class="card form cl-notes" id="cl-notes-form" novalidate>
+            <label for="cl-allergies" class="cl-notes-title">Alergias e cuidados</label>
+            <textarea id="cl-allergies" rows="2" maxlength="600" placeholder="Ex.: alergia a tinta com PPD, couro cabeludo sensível"></textarea>
+            <label for="cl-formula" class="cl-notes-title">Cor e fórmula</label>
+            <textarea id="cl-formula" rows="3" maxlength="1000" placeholder="Ex.: raiz 6.3 + 20 vol, 35 min; comprimentos 8.1 + 10 vol, 15 min"></textarea>
+            <label for="cl-notes" class="cl-notes-title">Notas da cliente</label>
+            <textarea id="cl-notes" rows="3" maxlength="2000" placeholder="Ex.: gosta do cabelo pelos ombros, sem franja, prefere de manhã"></textarea>
+            <div class="cl-notes-foot"><span class="muted small" id="cl-notes-meta"></span><button type="submit" class="btn btn-small btn-primary">Guardar ficha</button></div>
+          </form>
+          <div id="cl-evolution" hidden>
+            <h3 class="cl-hist-title">Evolução</h3>
+            <p class="muted small cl-evo-lede">Fotos depois de cada sessão, da mais antiga para a mais recente.</p>
+            <button type="button" class="btn btn-small btn-primary cl-compare-btn" id="cl-compare" hidden>Comparar duas datas</button>
+            <div class="cl-evo" id="cl-evo"></div>
+          </div>
+          <h3 class="cl-hist-title">Histórico</h3>
+          <ul class="cl-history" id="cl-history"></ul>
+          <button type="button" class="btn btn-ghost btn-block cl-more" id="cl-history-more" hidden>Ver mais visitas</button>
+        </div>
+      </section>
+
+      <!-- Relatórios -->
+      <section class="panel" id="panel-reports" role="tabpanel" aria-label="Relatórios" hidden>
+        <div class="rp-filters">
+          <div class="seg rp-periods" role="group" aria-label="Período">
+            <button type="button" class="seg-btn" data-period="today" aria-pressed="false">Hoje</button>
+            <button type="button" class="seg-btn" data-period="week" aria-pressed="false">Semana</button>
+            <button type="button" class="seg-btn" data-period="month" aria-pressed="true">Mês</button>
+            <button type="button" class="seg-btn" data-period="lastmonth" aria-pressed="false">Mês passado</button>
+            <button type="button" class="seg-btn" data-period="year" aria-pressed="false">Ano</button>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="rp-from">De</label><input id="rp-from" type="date"></div>
+            <div class="field"><label for="rp-to">Até</label><input id="rp-to" type="date"></div>
+          </div>
+          <div class="field owner-only"><label for="rp-barber">Cabeleireira</label><select id="rp-barber"></select></div>
+        </div>
+        <div id="rp-body"></div>
+        <a class="btn btn-ghost btn-block rp-export" id="rp-export" href="#" download>Exportar para Excel (CSV)</a>
+      </section>
+
+      <!-- Serviços -->
+      <!-- Stock de produtos (extra do plano) -->
+      <section class="panel" id="panel-stock" role="tabpanel" aria-label="Stock de produtos" hidden>
+        <p class="muted small panel-lede">Os produtos do salão. Registe o que usou e o que chegou; a app guarda o histórico e avisa as donas quando um produto estiver a acabar.</p>
+        <div class="stock-summary" id="stock-summary"></div>
+        <div class="stock-tools">
+          <input type="search" id="stock-q" placeholder="Procurar produto" aria-label="Procurar produto" autocomplete="off">
+          <button type="button" class="btn btn-small btn-primary owner-only" id="stock-new">Novo produto</button>
+        </div>
+        <div class="stock-list" id="stock-list" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" id="panel-services" role="tabpanel" aria-label="Serviços" hidden>
+        <div class="card groups-admin" id="groups-admin" hidden>
+          <h2 class="panel-title">Grupos</h2>
+          <p class="muted small">A ordem dos grupos é a que as clientes veem ao marcar. Eliminar um grupo não apaga os serviços: ficam em "Sem grupo".</p>
+          <ul class="ga-list" id="groups-list"></ul>
+        </div>
+        <div id="services-admin"></div>
+        <form id="service-new" class="form card" novalidate>
+          <h2 class="panel-title">Novo serviço</h2>
+          <div class="field"><label for="sv-name">Nome</label><input id="sv-name" name="name" maxlength="60" required></div>
+          <div class="grid-2">
+            <div class="field"><label for="sv-dur">Duração (min)</label><input id="sv-dur" name="durationMin" type="number" min="5" max="480" step="5" required></div>
+            <div class="field"><label for="sv-price">Preço (€)</label><input id="sv-price" name="price" inputmode="decimal" required placeholder="12,50"></div>
+          </div>
+          <p class="form-error" id="service-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary">Adicionar serviço</button>
+        </form>
+      </section>
+
+      <!-- Horário -->
+      <section class="panel" id="panel-hours" role="tabpanel" aria-label="Horário" hidden>
+        <form id="hours-form" class="form card" novalidate>
+          <h2 class="panel-title">Horário semanal</h2>
+          <p class="muted small">Horário de abertura do salão. Deixe a pausa em branco se não houver pausa nesse dia. As folgas de cada cabeleireira definem-se em Cabeleireiras.</p>
+          <div id="hours-rows" class="hours-rows"></div>
+          <p class="form-error" id="hours-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary">Guardar horário</button>
+        </form>
+        <form id="settings-form" class="form card" novalidate>
+          <h2 class="panel-title">Regras de marcação online</h2>
+          <div class="grid-2">
+            <div class="field"><label for="st-notice">Antecedência mínima (minutos)</label><input id="st-notice" name="minNoticeMinutes" type="number" min="0" max="10080" step="5"></div>
+            <div class="field"><label for="st-advance">Antecedência máxima (dias)</label><input id="st-advance" name="maxAdvanceDays" type="number" min="1" max="365"></div>
+          </div>
+          <div class="field">
+            <label for="st-step">Horas oferecidas às clientes</label>
+            <select id="st-step" name="slotStepMinutes">
+              <option value="10">De 10 em 10 minutos</option>
+              <option value="15">De 15 em 15 minutos</option>
+              <option value="20">De 20 em 20 minutos</option>
+              <option value="30">De 30 em 30 minutos (10:00, 10:30, 11:00…)</option>
+              <option value="60">De hora a hora (10:00, 11:00…)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="st-buffer">Intervalo entre clientes (minutos)</label>
+            <input id="st-buffer" name="bufferMinutes" type="number" min="0" max="60" step="5" aria-describedby="h-buffer">
+            <p class="hint" id="h-buffer">Tempo livre depois de cada marcação de cada cabeleireira, para limpar a cadeira e preparar a cliente seguinte. Ex.: corte de 30 min às 10:00 com 5 min de intervalo → próxima hora livre 10:45 (com horas de 15 em 15).</p>
+          </div>
+          <p class="form-error" id="settings-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary">Guardar regras</button>
+        </form>
+      </section>
+      <!-- Notificações -->
+      <section class="panel" id="panel-notifications" aria-label="Notificações" hidden>
+        <div class="push-card card" id="push-card">
+          <div class="push-text">
+            <p class="push-title">Notificações neste telemóvel</p>
+            <p class="muted small" id="push-status" aria-live="polite"></p>
+          </div>
+          <div class="push-actions">
+            <button type="button" class="btn btn-small btn-primary" id="push-enable" hidden>Ativar</button>
+            <button type="button" class="btn btn-small btn-ghost" id="push-test" hidden>Testar</button>
+            <button type="button" class="btn btn-small btn-ghost" id="push-disable" hidden>Desativar</button>
+          </div>
+        </div>
+        <div class="card owner-only">
+          <h2 class="panel-title">Registo de notificações</h2>
+          <p class="muted small">Últimos avisos enviados (ao salão e pedidos de avaliação às clientes).</p>
+          <div id="notif-log" class="log"></div>
+        </div>
+      </section>
+
+      <!-- Conta -->
+      <section class="panel" id="panel-account" role="tabpanel" aria-label="Conta" hidden>
+        <form id="password-form" class="form card" novalidate autocomplete="on">
+          <h2 class="panel-title">Mudar palavra-passe</h2>
+          <!-- Campo de utilizador escondido: ajuda os gestores de palavras-passe a guardar a nova -->
+          <input type="text" name="username" value="gestao" autocomplete="username" hidden>
+          <div class="field">
+            <label for="pw-current">Palavra-passe atual</label>
+            <input id="pw-current" name="current" type="password" autocomplete="current-password" required maxlength="200" aria-describedby="e-pw-current">
+            <p class="field-error" id="e-pw-current" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="pw-next">Nova palavra-passe</label>
+            <input id="pw-next" name="next" type="password" autocomplete="new-password" required minlength="10" maxlength="200" aria-describedby="h-pw-next e-pw-next">
+            <p class="hint" id="h-pw-next">Pelo menos 10 caracteres.</p>
+            <p class="field-error" id="e-pw-next" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="pw-confirm">Repetir a nova palavra-passe</label>
+            <input id="pw-confirm" name="confirm" type="password" autocomplete="new-password" required maxlength="200" aria-describedby="e-pw-confirm">
+            <p class="field-error" id="e-pw-confirm" role="alert"></p>
+          </div>
+          <label class="check-inline"><input type="checkbox" id="pw-show"> Mostrar palavras-passe</label>
+          <p class="form-error" id="password-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary" id="password-submit">Mudar palavra-passe</button>
+          <p class="muted small">Ao mudar, todos os outros telemóveis e computadores com sessão iniciada têm de voltar a entrar. Este continua com sessão.</p>
+        </form>
+        <div class="card twofa owner-only" id="twofa-card">
+          <h2 class="panel-title">Verificação em dois passos</h2>
+          <p class="twofa-status" id="twofa-status" aria-live="polite"></p>
+
+          <!-- Desativada -->
+          <div id="twofa-off" hidden>
+            <p class="muted small">Além da palavra-passe, o login pede um código de 6 dígitos que muda a cada 30 segundos numa app do telemóvel. Mesmo que alguém descubra a palavra-passe, não entra sem o seu telemóvel.</p>
+            <button type="button" class="btn btn-primary" id="twofa-start">Ativar</button>
+          </div>
+
+          <!-- Configuração -->
+          <form id="twofa-setup-form" class="form" novalidate hidden>
+            <ol class="twofa-steps">
+              <li>Instale uma app autenticadora no telemóvel: <strong>Google Authenticator</strong>, <strong>Microsoft Authenticator</strong> ou, no iPhone, a app <strong>Palavras-passe</strong>.</li>
+              <li>Na app, adicione uma conta e leia este código QR:
+                <img id="twofa-qr" class="twofa-qr" alt="Código QR para adicionar a conta na app autenticadora" width="200" height="200">
+                <span class="muted small">Não consegue ler? Escreva esta chave na app: <code id="twofa-secret" class="twofa-secret"></code></span>
+              </li>
+              <li>Escreva o código de 6 dígitos que a app mostra:</li>
+            </ol>
+            <div class="field">
+              <label for="twofa-code">Código da app</label>
+              <input id="twofa-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required class="otp-input">
+            </div>
+            <p class="form-error" id="twofa-setup-error" role="alert"></p>
+            <div class="step-actions">
+              <button type="button" class="btn btn-ghost" id="twofa-setup-cancel">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Confirmar e ativar</button>
+            </div>
+          </form>
+
+          <!-- Códigos de recuperação (mostrados uma única vez) -->
+          <div id="twofa-codes" hidden>
+            <p><strong>Guarde estes códigos de recuperação num sítio seguro</strong> (papel, gestor de palavras-passe). Cada um serve uma vez para entrar se perder o telemóvel. Não voltam a ser mostrados.</p>
+            <ol class="twofa-code-list" id="twofa-code-list"></ol>
+            <div class="step-actions">
+              <button type="button" class="btn btn-ghost" id="twofa-copy">Copiar códigos</button>
+              <button type="button" class="btn btn-primary" id="twofa-codes-done">Já guardei os códigos</button>
+            </div>
+          </div>
+
+          <!-- Ativada -->
+          <div id="twofa-on" hidden>
+            <div class="step-actions">
+              <button type="button" class="btn btn-ghost" id="twofa-new-codes">Novos códigos de recuperação</button>
+              <button type="button" class="btn btn-danger" id="twofa-disable">Desativar</button>
+            </div>
+          </div>
+
+          <!-- Confirmar ação com código (desativar / novos códigos) -->
+          <form id="twofa-action-form" class="form" novalidate hidden>
+            <p class="muted small" id="twofa-action-text"></p>
+            <div class="field" id="twofa-action-pw-field">
+              <label for="twofa-action-pw">Palavra-passe</label>
+              <input id="twofa-action-pw" type="password" autocomplete="current-password" maxlength="200">
+            </div>
+            <div class="field">
+              <label for="twofa-action-code">Código da app (ou de recuperação)</label>
+              <input id="twofa-action-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" class="otp-input">
+            </div>
+            <p class="form-error" id="twofa-action-error" role="alert"></p>
+            <div class="step-actions">
+              <button type="button" class="btn btn-ghost" id="twofa-action-cancel">Cancelar</button>
+              <button type="submit" class="btn btn-primary" id="twofa-action-submit">Confirmar</button>
+            </div>
+          </form>
+        </div>
+        <div class="card account-sessions">
+          <h2 class="panel-title">Sessões abertas</h2>
+          <p class="muted small">Se emprestou o telemóvel ou entrou num computador que não é seu, termine a sessão nos outros dispositivos.</p>
+          <button type="button" class="btn btn-ghost" id="logout-others">Terminar sessão nos outros dispositivos</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="muted small" id="footer-privacy">Os seus dados servem apenas para gerir a marcação.</p>
+      <p class="small footer-social" id="footer-instagram" hidden><a class="link" id="instagram-link" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+      <p class="credit">Desenvolvido por <a href="mailto:pedro@razoes.dev">pedro@razoes.dev</a></p>
+    </div>
+  </footer>
+
+  <dialog id="login-dialog" aria-labelledby="login-title">
+    <form id="login-form" class="form" method="dialog" novalidate>
+      <h2 id="login-title" class="panel-title">Entrar na gestão</h2>
+      <div class="field">
+        <label for="l-who">Quem é?</label>
+        <select id="l-who" name="barberId"></select>
+      </div>
+      <div class="field">
+        <label for="l-password">Palavra-passe</label>
+        <input id="l-password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="form-error" id="login-error" role="alert"></p>
+      <div class="step-actions">
+        <button type="button" class="btn btn-ghost" id="login-cancel">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Entrar</button>
+      </div>
+    </form>
+    <form id="otp-form" class="form" novalidate hidden>
+      <h2 class="panel-title">Código de verificação</h2>
+      <p class="muted small">Abra a app autenticadora no telemóvel e escreva o código de 6 dígitos de “<span class="js-shop-name">Salão</span>”.</p>
+      <div class="field">
+        <label for="otp-code">Código</label>
+        <input id="otp-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required class="otp-input" aria-describedby="otp-hint">
+        <p class="hint" id="otp-hint">Sem o telemóvel? Escreva um dos seus códigos de recuperação.</p>
+      </div>
+      <label class="check-inline"><input type="checkbox" id="otp-remember"> Lembrar este dispositivo durante 30 dias</label>
+      <p class="form-error" id="otp-error" role="alert"></p>
+      <div class="step-actions">
+        <button type="button" class="btn btn-ghost" id="otp-back">Voltar</button>
+        <button type="submit" class="btn btn-primary">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Cobrar -->
+  <dialog id="pay-dialog" class="pay-dialog" aria-labelledby="pay-title">
+    <form class="form" id="pay-form" novalidate>
+      <h2 id="pay-title" class="panel-title">Cobrar</h2>
+      <p class="muted small" id="pay-who"></p>
+      <fieldset class="pay-methods"><legend>Como pagou</legend>
+        <label><input type="radio" name="method" value="dinheiro" checked><span>Dinheiro</span></label>
+        <label><input type="radio" name="method" value="mbway"><span>MB Way</span></label>
+        <label><input type="radio" name="method" value="cartao"><span>Cartão</span></label>
+        <label><input type="radio" name="method" value="outro"><span>Outro</span></label>
+      </fieldset>
+      <label class="pay-loyalty check-inline" id="pay-loyalty-row" hidden><input type="checkbox" id="pay-loyalty"> <span>Usar o corte grátis (cartão de fidelização)</span></label>
+      <div class="field pay-voucher" id="pay-voucher-row" hidden>
+        <label for="pay-voucher">Vale de oferta <span class="opt">(opcional)</span></label>
+        <div class="pay-voucher-line"><input id="pay-voucher" name="voucher" placeholder="VO-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-small btn-ghost" id="pay-voucher-check">Ver saldo</button></div>
+        <p class="hint" id="pay-voucher-info"></p>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="pay-amount">Valor (€)</label><input id="pay-amount" name="amount" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="pay-tip">Gorjeta (€) <span class="opt">(opcional)</span></label><input id="pay-tip" name="tip" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+      </div>
+      <p class="form-error" id="pay-error" role="alert"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="pay-cancel">Fechar</button>
+        <button type="submit" class="btn btn-primary">Registar pagamento</button>
+      </div>
+      <button type="button" class="link-btn pay-undo" id="pay-undo" hidden>Anular pagamento</button>
+      <button type="button" class="link-btn pay-owe" id="pay-owe">Ficou a dever (usa o valor acima)</button>
+      <button type="button" class="link-btn pay-undo" id="pay-owe-clear" hidden>Tirar a dívida (sem registar pagamento)</button>
+    </form>
+  </dialog>
+  <dialog id="product-dialog" class="pay-dialog" aria-labelledby="product-title">
+    <form class="form" id="product-form" novalidate>
+      <h2 id="product-title" class="panel-title">Novo produto</h2>
+      <div class="field"><label for="pr-name">Nome</label><input id="pr-name" name="name" maxlength="80" autocomplete="off" placeholder="Ex.: Tinta 6.3, Oxidante 20 vol"></div>
+      <div class="grid-2">
+        <div class="field"><label for="pr-unit">Unidade</label>
+          <select id="pr-unit" name="unit"><option value="un">unidades</option><option value="tubo">tubos</option><option value="frasco">frascos</option><option value="caixa">caixas</option><option value="ml">ml</option><option value="g">g</option><option value="kg">kg</option><option value="l">litros</option></select></div>
+        <div class="field" id="pr-qty-row"><label for="pr-qty">Quantidade agora</label><input id="pr-qty" name="quantity" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="pr-min">Avisar quando restar <span class="opt">(opcional)</span></label><input id="pr-min" name="minQuantity" inputmode="numeric" autocomplete="off" placeholder="0 = não avisar"></div>
+        <div class="field"><label for="pr-cost">Custo de cada (€) <span class="opt">(opcional)</span></label><input id="pr-cost" name="cost" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+      </div>
+      <p class="form-error" id="product-error" role="alert"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="product-cancel">Fechar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+      <button type="button" class="link-btn pay-undo" id="product-delete" hidden>Apagar produto</button>
+    </form>
+  </dialog>
+  <dialog id="stockmove-dialog" class="pay-dialog" aria-labelledby="stockmove-title">
+    <form class="form" id="stockmove-form" novalidate>
+      <h2 id="stockmove-title" class="panel-title">Registar</h2>
+      <p class="muted small" id="stockmove-who"></p>
+      <fieldset class="pay-methods"><legend>O que aconteceu</legend>
+        <label><input type="radio" name="kind" value="uso" checked><span>Usei</span></label>
+        <label><input type="radio" name="kind" value="entrada"><span>Chegou</span></label>
+        <label><input type="radio" name="kind" value="venda"><span>Vendi</span></label>
+        <label><input type="radio" name="kind" value="ajuste"><span>Contei</span></label>
+      </fieldset>
+      <div class="field"><label for="sm-qty" id="sm-qty-label">Quantidade</label><input id="sm-qty" name="quantity" inputmode="numeric" autocomplete="off" placeholder="1"></div>
+      <div class="field"><label for="sm-note">Nota <span class="opt">(opcional)</span></label><input id="sm-note" name="note" maxlength="140" autocomplete="off" placeholder="Ex.: raiz da Helena"></div>
+      <p class="form-error" id="stockmove-error" role="alert"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="stockmove-cancel">Fechar</button>
+        <button type="submit" class="btn btn-primary">Registar</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="propose-dialog" class="pay-dialog" aria-labelledby="pp-title">
+    <h2 id="pp-title" class="panel-title">Propor outra hora</h2>
+    <p class="muted small" id="pp-who"></p>
+    <div class="field"><label for="pp-date">Dia</label><input id="pp-date" type="date"></div>
+    <p class="muted small" id="pp-hint">Horas livres a sério nesse dia (sem contar com pedidos por aceitar):</p>
+    <div class="slot-grid slot-grid-small" id="pp-slots" aria-live="polite"></div>
+    <p class="form-error" id="pp-error" role="alert"></p>
+    <button type="button" class="btn btn-ghost btn-block" id="pp-cancel">Fechar</button>
+  </dialog>
+  <dialog id="visit-product-dialog" class="pay-dialog" aria-labelledby="vp-title">
+    <form class="form" id="vp-form" novalidate>
+      <h2 id="vp-title" class="panel-title">Produto usado</h2>
+      <p class="muted small" id="vp-who"></p>
+      <div class="field"><label for="vp-product">Produto</label><select id="vp-product" name="productId"></select></div>
+      <div class="field"><label for="vp-qty">Quantidade usada</label><input id="vp-qty" name="quantity" inputmode="numeric" value="1" autocomplete="off"></div>
+      <p class="form-error" id="vp-error" role="alert"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="vp-cancel">Fechar</button>
+        <button type="submit" class="btn btn-primary">Registar uso</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="stockhist-dialog" class="pay-dialog" aria-labelledby="stockhist-title">
+    <h2 id="stockhist-title" class="panel-title">Histórico</h2>
+    <p class="muted small" id="stockhist-who"></p>
+    <ul class="stock-hist" id="stockhist-list"></ul>
+    <button type="button" class="btn btn-ghost btn-block" id="stockhist-close">Fechar</button>
+  </dialog>
+
+  <!-- Escolha com várias opções (ex.: apagar uma marcação repetida) -->
+  <dialog id="choice-dialog" class="confirm-dialog" aria-labelledby="choice-title">
+    <form method="dialog" class="form">
+      <h2 id="choice-title" class="panel-title"></h2>
+      <p id="choice-text" class="confirm-text"></p>
+      <div class="choice-actions" id="choice-actions"></div>
+    </form>
+  </dialog>
+
+  <dialog id="wa-dialog" class="confirm-dialog" aria-labelledby="wa-title" aria-describedby="wa-text">
+    <form method="dialog" class="form">
+      <h2 id="wa-title" class="panel-title">Avisar a cliente?</h2>
+      <p id="wa-text" class="confirm-text"></p>
+      <div class="confirm-actions">
+        <button type="submit" value="cancel" class="btn btn-ghost" id="wa-skip">Não enviar</button>
+        <a class="btn btn-ghost" id="wa-sms" href="#" hidden>SMS</a>
+        <a class="btn btn-primary" id="wa-send" href="#" target="_blank" rel="noopener noreferrer">Enviar no WhatsApp</a>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <form method="dialog" class="form">
+      <h2 id="confirm-title" class="panel-title">Tem a certeza?</h2>
+      <p id="confirm-text" class="confirm-text"></p>
+      <div class="confirm-actions">
+        <button type="submit" value="cancel" class="btn btn-ghost" id="confirm-cancel">Cancelar</button>
+        <button type="submit" value="ok" class="btn btn-danger-solid" id="confirm-ok">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Foto da cabeleireira: arrastar para centrar, zoom com a barra, dois dedos ou a roda do rato -->
+  <dialog id="photo-dialog" class="photo-dialog" aria-labelledby="photo-title">
+    <h2 id="photo-title" class="panel-title">Foto de <span id="photo-who"></span></h2>
+    <p class="muted small photo-help">Arraste a foto para a centrar e use a barra (ou dois dedos) para aproximar.</p>
+    <div class="crop-stage" id="crop-stage">
+      <canvas id="crop-canvas" width="600" height="600" aria-label="Pré-visualização da foto"></canvas>
+      <div class="crop-guides" aria-hidden="true"></div>
+    </div>
+    <div class="crop-zoom">
+      <button type="button" class="icon-btn small" id="crop-out" aria-label="Afastar">−</button>
+      <input type="range" id="crop-zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
+      <button type="button" class="icon-btn small" id="crop-in" aria-label="Aproximar">+</button>
+    </div>
+    <p class="form-error" id="photo-error" role="alert"></p>
+    <div class="confirm-actions">
+      <button type="button" class="btn btn-ghost" id="photo-other">Outra foto</button>
+      <button type="button" class="btn btn-primary" id="photo-save">Guardar foto</button>
+    </div>
+    <button type="button" class="btn btn-ghost btn-block photo-cancel" id="photo-cancel">Cancelar</button>
+  </dialog>
+  <input type="file" id="photo-file" accept="image/*" hidden>
+  <input type="file" id="visit-photo-file" accept="image/*" multiple hidden>
+
+  <dialog id="bk-dialog" class="bk-dialog" aria-label="Marcação">
+    <div id="bk-dialog-body"></div>
+    <button type="button" class="btn btn-ghost btn-block" id="bk-dialog-close">Fechar</button>
+  </dialog>
+
+  <dialog id="compare-dialog" class="compare-dialog" aria-label="Comparar duas datas">
+    <h2 class="panel-title">Comparar</h2>
+    <div class="cmp-pick">
+      <div class="field"><label for="cmp-a">Antes</label><select id="cmp-a"></select><div class="cmp-thumbs" id="cmp-thumbs-a" hidden></div></div>
+      <div class="field"><label for="cmp-b">Depois</label><select id="cmp-b"></select><div class="cmp-thumbs" id="cmp-thumbs-b" hidden></div></div>
+    </div>
+    <div class="cmp-frame" id="cmp-frame" role="slider" tabindex="0" aria-label="Deslize para comparar o antes e o depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <img id="cmp-img-b" alt="" draggable="false">
+      <img id="cmp-img-a" alt="" draggable="false">
+      <span class="cmp-tag cmp-tag-a" id="cmp-tag-a"></span>
+      <span class="cmp-tag cmp-tag-b" id="cmp-tag-b"></span>
+      <span class="cmp-line" id="cmp-line" aria-hidden="true"><span class="cmp-knob">‹ ›</span></span>
+    </div>
+    <p class="muted small cmp-hint">Deslize a linha para a esquerda e para a direita.</p>
+    <button type="button" class="btn btn-ghost btn-block" id="cmp-close">Fechar</button>
+  </dialog>
+  <dialog id="photo-view" class="photo-view" aria-label="Foto"><img id="photo-view-img" alt=""><button type="button" class="btn btn-ghost btn-block" id="photo-view-close">Fechar</button></dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
