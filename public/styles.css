@@ -1286,14 +1286,14 @@ body:not(.role-barber) .barber-only { display: none !important; }
 /* No Safari do iPhone (barra de endereço flutuante), o topo por baixo das horas e o fundo por trás da barra
    ficam fora do ecrã "útil": uma camada com inset: 0 não chega lá e via-se a cor lisa. Por isso a camada
    passa um pouco para lá do ecrã em cima e em baixo, e o próprio html também tem mármore por trás. */
-html { background: #e7e6db url("/img/marmore.png") center top / cover no-repeat; } /* #e7e6db: tom médio do mármore, é o que o Safari usa nas faixas de cima e de baixo */
+html { background: #e7e6db url("/img/marmore.jpg") center top / cover no-repeat; } /* #e7e6db: tom médio do mármore, é o que o Safari usa nas faixas de cima e de baixo */
 body { background: transparent; position: relative; }
 body::before {
   content: ""; position: fixed; z-index: -1; pointer-events: none;
   left: 0; right: 0;
   top: calc(-1 * (env(safe-area-inset-top, 0px) + 120px));
   bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + 120px));
-  background: url("/img/marmore.png") center / cover no-repeat;
+  background: url("/img/marmore.jpg") center / cover no-repeat;
 }
 /* Cabeçalho: vidro fosco quase transparente, sem cor-de-rosa, para o mármore se ver através */
 .site-header { background: rgba(255, 255, 255, .22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255, 255, 255, .55); box-shadow: none; }
