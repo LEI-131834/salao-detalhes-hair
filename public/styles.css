@@ -1283,10 +1283,16 @@ body:not(.role-barber) .barber-only { display: none !important; }
 /* ---------- Fundo de mármore (site das clientes e gestão) ---------- */
 /* O mármore vai numa camada fixa atrás de tudo: 'background-attachment: fixed' falha no iPhone e no Android
    (a imagem corta-se no fim da página e aparece uma faixa lisa). Assim cobre sempre o ecrã inteiro. */
-html { background: #fbf3f1; }
+/* No Safari do iPhone (barra de endereço flutuante), o topo por baixo das horas e o fundo por trás da barra
+   ficam fora do ecrã "útil": uma camada com inset: 0 não chega lá e via-se a cor lisa. Por isso a camada
+   passa um pouco para lá do ecrã em cima e em baixo, e o próprio html também tem mármore por trás. */
+html { background: #fbf3f1 url("/img/marmore.png") center top / cover no-repeat; }
 body { background: transparent; position: relative; }
 body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  content: ""; position: fixed; z-index: -1; pointer-events: none;
+  left: 0; right: 0;
+  top: calc(-1 * (env(safe-area-inset-top, 0px) + 120px));
+  bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + 120px));
   background: url("/img/marmore.png") center / cover no-repeat;
 }
 /* Cabeçalho: vidro fosco quase transparente, sem cor-de-rosa, para o mármore se ver através */
