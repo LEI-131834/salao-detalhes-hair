@@ -1286,7 +1286,7 @@ body:not(.role-barber) .barber-only { display: none !important; }
 /* No Safari do iPhone (barra de endereço flutuante), o topo por baixo das horas e o fundo por trás da barra
    ficam fora do ecrã "útil": uma camada com inset: 0 não chega lá e via-se a cor lisa. Por isso a camada
    passa um pouco para lá do ecrã em cima e em baixo, e o próprio html também tem mármore por trás. */
-html { background: #fbf3f1 url("/img/marmore.png") center top / cover no-repeat; }
+html { background: #e7e6db url("/img/marmore.png") center top / cover no-repeat; } /* #e7e6db: tom médio do mármore, é o que o Safari usa nas faixas de cima e de baixo */
 body { background: transparent; position: relative; }
 body::before {
   content: ""; position: fixed; z-index: -1; pointer-events: none;
