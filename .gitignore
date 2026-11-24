@@ -28,3 +28,6 @@ brag-output-*/
 
 # Gerado (grafo do código)
 graphify-out/
+
+# Versões compactadas (npm run build); geram-se antes de publicar
+public/dist/

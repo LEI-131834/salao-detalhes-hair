@@ -31,9 +31,34 @@ function helmetOptions(cfg = config) {
   };
 }
 
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/**
+ * Página pública com o nome do salão já no HTML: o WhatsApp, o Facebook e o Google não correm o JavaScript,
+ * por isso o título e a pré-visualização do link (og:*) têm de vir do servidor, com endereços completos.
+ */
+function buildPublicHtml(cfg = config) {
+  const name = esc(cfg.shopName);
+  const desc = esc(cfg.tagline ? `${cfg.tagline}. Marque online: escolha o serviço, o dia e a hora.` : 'Marque online: escolha o serviço, o dia e a hora.');
+  return fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8')
+    .replace('<title>Marcações · Salão</title>', `<title>Marcações · ${name}</title>`)
+    .replace('<meta name="apple-mobile-web-app-title" content="Salão">', `<meta name="apple-mobile-web-app-title" content="${name}">`)
+    .replace('<meta property="og:image" content="/img/og.jpg">', [
+      '<meta property="og:type" content="website">',
+      `<meta property="og:site_name" content="${name}">`,
+      `<meta property="og:title" content="${name} · Marcações online">`,
+      `<meta property="og:description" content="${desc}">`,
+      `<meta property="og:url" content="${esc(cfg.baseUrl)}/">`,
+      `<meta property="og:image" content="${esc(cfg.baseUrl)}/img/og.jpg">`,
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      '<meta name="twitter:card" content="summary_large_image">',
+    ].join('\n  '));
+}
+
 /** Área de gestão: o mesmo HTML da página pública, com manifesto próprio e fora dos motores de busca. */
 function buildAdminHtml(cfg = config) {
-  return fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8')
+  return buildPublicHtml(cfg)
     .replace('<link rel="manifest" href="/manifest.webmanifest">', `<link rel="manifest" href="${cfg.adminPath}/manifest.webmanifest">`)
     // A parte das clientes começa escondida: assim não aparece por instantes antes de abrir a Gestão
     .replace('<section id="view-book" class="wrap view" aria-label="Marcação">', '<section id="view-book" class="wrap view" aria-label="Marcação" hidden>')
@@ -44,15 +69,22 @@ function buildAdminHtml(cfg = config) {
     .replace('<meta name="description"', '<meta name="robots" content="noindex, nofollow">\n  <meta name="admin-page" content="1">\n  <meta name="description"');
 }
 
+/** Manifesto da página das clientes (ao adicionar ao ecrã principal), com o nome do salão. */
+function publicManifest(cfg = config) {
+  const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'manifest.webmanifest'), 'utf8'));
+  return JSON.stringify({ ...m, name: `${cfg.shopName} — Marcações`, short_name: cfg.shopName.length > 12 ? cfg.shopName.split(' ')[0] : cfg.shopName });
+}
+
 /** Manifesto da app de gestão (abre diretamente na Gestão). */
 function adminManifest(cfg = config) {
   return JSON.stringify({
     name: `${cfg.shopName} — Gestão`, short_name: 'Gestão', lang: 'pt-PT',
     id: cfg.adminPath, start_url: cfg.adminPath, scope: '/', display: 'standalone', orientation: 'portrait',
-    background_color: '#fbf3f1', theme_color: '#fbf3f1',
+    background_color: '#e7e6db', theme_color: '#e7e6db',
     icons: [
       { src: '/img/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/img/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/img/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   });
 }
@@ -62,4 +94,4 @@ const FONT_DIRS = {
   jost: path.join(ROOT, 'node_modules/@fontsource/jost/files'),
 };
 
-module.exports = { ROOT, PERMISSIONS_POLICY, helmetOptions, buildAdminHtml, adminManifest, FONT_DIRS };
+module.exports = { ROOT, PERMISSIONS_POLICY, helmetOptions, buildPublicHtml, buildAdminHtml, publicManifest, adminManifest, FONT_DIRS };

@@ -20,7 +20,8 @@
     "vapid-keys": "node scripts/vapid-keys.js",
     "reset-password": "node scripts/reset-password.js",
     "reset-2fa": "node scripts/reset-2fa.js",
-    "build:netlify": "node scripts/build-netlify.js"
+    "build:netlify": "node scripts/build-netlify.js",
+    "build": "node scripts/build.js"
   },
   "dependencies": {
     "@fontsource/jost": "^5.3.0",
@@ -39,5 +40,8 @@
     "resend": "^6.32.1",
     "serverless-http": "^4.0.0",
     "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.10"
   }
 }

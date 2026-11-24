@@ -1,4 +1,5 @@
 'use strict';
+const fs = require('node:fs');
 const path = require('node:path');
 const express = require('express');
 const helmet = require('helmet');
@@ -15,7 +16,7 @@ const optoutRoutes = require('./routes/optout');
 const legalRoutes = require('./routes/legal');
 
 const extras = require('./services/extras');
-const { ROOT, PERMISSIONS_POLICY, helmetOptions, buildAdminHtml, adminManifest, FONT_DIRS } = require('./lib/pages');
+const { ROOT, PERMISSIONS_POLICY, helmetOptions, buildPublicHtml, buildAdminHtml, publicManifest, adminManifest, FONT_DIRS } = require('./lib/pages');
 
 /** Tira os preços de uma resposta JSON (em qualquer nível). */
 function stripPrices(v) {
@@ -156,16 +157,35 @@ function createApp({ db }) {
     // numa pasta com "." no caminho, ex.: .claude/worktrees/…, e aí o sendFile recusava o ficheiro).
     res.sendFile('sw.js', { root: path.join(ROOT, 'public') });
   });
+  // Página das clientes com o nome do salão e a pré-visualização do link já no HTML (ver buildPublicHtml)
+  let publicHtml = null;
+  const sendPublic = (res) => {
+    const html = publicHtml || buildPublicHtml();
+    if (config.isProduction) publicHtml = html;
+    res.type('html').send(html);
+  };
+  app.get('/manifest.webmanifest', (req, res) => res.type('application/manifest+json').send(publicManifest()));
+  app.get(['/', '/index.html'], (req, res) => {
+    res.set('Cache-Control', 'no-cache');
+    sendPublic(res);
+  });
   // Página da marcação da cliente (link do email): a mesma app, que abre a marcação pelo código
   app.get('/marcacao/:token', (req, res) => {
     res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-cache', 'Referrer-Policy': 'no-referrer' });
-    res.sendFile('index.html', { root: path.join(ROOT, 'public') });
+    sendPublic(res);
   });
   // Ficha de anamnese capilar (a cliente abre o link que o salão lhe envia)
   app.get('/ficha', (req, res) => {
     res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-cache', 'Referrer-Policy': 'no-referrer' });
     res.sendFile('ficha.html', { root: path.join(ROOT, 'public') });
   });
+  // Em produção, o JavaScript e o CSS compactados (npm run build) substituem os originais, se existirem
+  if (config.isProduction) {
+    const dist = path.join(ROOT, 'public', 'dist');
+    for (const f of ['app.js', 'ficha.js', 'styles.css']) {
+      if (fs.existsSync(path.join(dist, f))) app.get(`/${f}`, (req, res) => res.sendFile(f, { root: dist, maxAge: '1h' }));
+    }
+  }
   app.use(express.static(path.join(ROOT, 'public'), { maxAge: config.isProduction ? '1h' : 0 }));
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Recurso não encontrado.' }));
