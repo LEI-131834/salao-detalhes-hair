@@ -57,10 +57,15 @@ function versioned(html, files) {
   return html;
 }
 
+// Ícones da app (também com versão: ao trocar a imagem, os telemóveis vão buscar a nova)
+const ICONS = ['img/favicon-48.png', 'img/icon-192.png', 'img/apple-touch-icon.png'];
+const withV = (src) => { const v = assetVersion(src.replace(/^\//, '')); return v ? `${src}?v=${v}` : src; };
+const versionIcons = (icons) => icons.map((i) => ({ ...i, src: withV(i.src) }));
+
 function buildPublicHtml(cfg = config) {
   const name = esc(cfg.shopName);
   const desc = esc(cfg.tagline ? `${cfg.tagline}. Marque online: escolha o serviço, o dia e a hora.` : 'Marque online: escolha o serviço, o dia e a hora.');
-  return versioned(fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8'), ['styles.css', 'app.js', 'img/logo-mark.svg'])
+  return versioned(fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8'), ['styles.css', 'app.js', 'img/logo-mark.svg', ...ICONS])
     .replace('<title>Marcações · Salão</title>', `<title>Marcações · ${name}</title>`)
     .replace('<meta name="apple-mobile-web-app-title" content="Salão">', `<meta name="apple-mobile-web-app-title" content="${name}">`)
     .replace('<meta property="og:image" content="/img/og.jpg">', [
@@ -92,7 +97,7 @@ function buildAdminHtml(cfg = config) {
 /** Manifesto da página das clientes (ao adicionar ao ecrã principal), com o nome do salão. */
 function publicManifest(cfg = config) {
   const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'manifest.webmanifest'), 'utf8'));
-  return JSON.stringify({ ...m, name: `${cfg.shopName} — Marcações`, short_name: cfg.shopName.length > 12 ? cfg.shopName.split(' ')[0] : cfg.shopName });
+  return JSON.stringify({ ...m, icons: versionIcons(m.icons || []), name: `${cfg.shopName} — Marcações`, short_name: cfg.shopName.length > 12 ? cfg.shopName.split(' ')[0] : cfg.shopName });
 }
 
 /** Manifesto da app de gestão (abre diretamente na Gestão). */
@@ -101,11 +106,11 @@ function adminManifest(cfg = config) {
     name: `${cfg.shopName} — Gestão`, short_name: 'Gestão', lang: 'pt-PT',
     id: cfg.adminPath, start_url: cfg.adminPath, scope: '/', display: 'standalone', orientation: 'portrait',
     background_color: '#eee6d8', theme_color: '#eee6d8',
-    icons: [
+    icons: versionIcons([
       { src: '/img/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/img/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
       { src: '/img/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-    ],
+    ]),
   });
 }
 

@@ -177,7 +177,7 @@ function createApp({ db }) {
   // Ficha de anamnese capilar (a cliente abre o link que o salão lhe envia)
   app.get('/ficha', (req, res) => {
     res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-cache', 'Referrer-Policy': 'no-referrer' });
-    res.type('html').send(versioned(fs.readFileSync(path.join(ROOT, 'public', 'ficha.html'), 'utf8'), ['styles.css', 'ficha.js']));
+    res.type('html').send(versioned(fs.readFileSync(path.join(ROOT, 'public', 'ficha.html'), 'utf8'), ['styles.css', 'ficha.js', 'img/favicon-48.png', 'img/apple-touch-icon.png', 'img/icon-192.png']));
   });
   // Em produção, o JavaScript e o CSS compactados (npm run build) substituem os originais, se existirem
   if (config.isProduction) {
