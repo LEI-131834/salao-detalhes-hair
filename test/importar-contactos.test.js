@@ -44,7 +44,7 @@ test('importar: fichas novas, junta às clientes que já existem, ignora linhas 
   await clients.setClientNotes(db, clients.clientKey(row), { notes: 'Notas que já estavam' }, NOW);
 
   const r = await importContacts(db, '﻿' + GOOGLE_CSV, NOW);
-  assert.deepEqual(r, { total: 5, added: 2, updated: 1, skipped: 1, notes: 1 });
+  assert.deepEqual(r, { total: 5, added: 2, updated: 1, skipped: 1, notes: 2 });
 
   const list = await clients.listClients(db, { now: AFTER });
   assert.deepEqual(list.map((c) => c.name).sort(), ['Ana Rita Costa', 'Inês Sousa', 'Maria Santos'], 'sem duplicados');
@@ -57,7 +57,7 @@ test('importar: fichas novas, junta às clientes que já existem, ignora linhas 
   const card = await clients.getClient(db, 'p:912345678', { now: AFTER });
   assert.deepEqual([card.name, card.visits, card.history.length, card.birthday], ['Ana Rita Costa', 0, 0, '21 de julho']);
   const ines = await clients.getClient(db, 'p:961112233', { now: AFTER });
-  assert.equal(ines.notes, 'Notas com\nduas linhas');
+  assert.equal(ines.notes, 'Telefone: +44 20 7946 0958\n\nNotas com\nduas linhas', 'o número estrangeiro não se perde');
   // A Maria fica com o aniversário, mas as notas que já tinha não mudam
   const maria = await clients.getClient(db, clients.clientKey(row), { now: AFTER });
   assert.deepEqual([maria.birthday, maria.notes, maria.visits], ['12 de março de 1990', 'Notas que já estavam', 1]);
@@ -68,6 +68,27 @@ test('importar: fichas novas, junta às clientes que já existem, ignora linhas 
   const again = await importContacts(db, GOOGLE_CSV, NOW);
   assert.deepEqual([again.added, again.updated], [0, 3]);
   assert.equal(await clients.countClients(db, {}), 3);
+});
+
+test('importar: como o salão guarda os contactos (NIF no apelido, quem é na empresa, terra, número estrangeiro, repetidos)', async () => {
+  const db = await testDb();
+  const csv = [
+    'First Name,Last Name,Organization Name,Organization Title,Notes,Phone 1 - Value,Address 1 - Formatted,Address 1 - City',
+    'Marta Exemplo ,Contribuinte : 123456789,,,"01/01/25: Banho 7.1 «50€»",910 000 111,"vila exemplo\nPT",',
+    'Joana ,Enfermeira,Mae da Marta ,,,,,',
+    'Lia Teste,,,Franca ,raiz 7.1,+33 6 00 00 00 01,,',
+    'Ines,,,,primeira,,,',
+    'Ines,,,,segunda,,,',
+  ].join('\n');
+  const r = await importContacts(db, csv, NOW);
+  assert.deepEqual([r.added, r.notes, r.skipped], [4, 4, 0]);
+  const marta = await clients.getClient(db, 'p:910000111', { now: AFTER });
+  assert.equal(marta.name, 'Marta Exemplo', 'o NIF não fica no nome');
+  assert.equal(marta.notes, 'NIF: 123456789\nTerra: vila exemplo\n\n01/01/25: Banho 7.1 «50€»');
+  const joana = await clients.getClient(db, 'n:joana enfermeira', { now: AFTER });
+  assert.equal(joana.notes, 'Quem é: Mae da Marta');
+  assert.equal((await clients.getClient(db, 'n:lia teste', { now: AFTER })).notes, 'Quem é: Franca\nTelefone: +33 6 00 00 00 01\n\nraiz 7.1');
+  assert.equal((await clients.getClient(db, 'n:ines', { now: AFTER })).notes, 'primeira\n\nsegunda', 'repetidos juntam as notas');
 });
 
 test('importar: cabeçalhos em português e separador ";"; ficheiros que não são do Google são recusados', async () => {

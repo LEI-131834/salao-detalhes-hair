@@ -51,14 +51,39 @@ function parseBirthday(v) {
   return year ? `${year}-${month}-${day}` : `--${month}-${day}`;
 }
 
+const ORG = ['Organization Name', 'Organization 1 - Name', 'Empresa', 'Organização'];
+const TITLE = ['Organization Title', 'Organization 1 - Title', 'Cargo'];
+const CITY = ['Address 1 - City', 'Cidade', 'Localidade'];
+const ADDRESS = ['Address 1 - Formatted', 'Morada'];
+const NIF_RE = /^(?:contribuinte|nif)?\s*[:=]?\s*(\d{9,10})$/i;
+
+/** "Contribuinte : 123456789" ou só "123456789" → "123456789"; senão null. */
+const nifOf = (v) => { const m = NIF_RE.exec(String(v || '').trim()); return m ? m[1] : null; };
+
 function contactFrom(rec) {
   const get = (names) => { for (const n of names) if (rec[n] && rec[n].trim()) return rec[n].trim(); return ''; };
   const values = (re) => Object.keys(rec).filter((k) => re.test(k.trim()))
     .flatMap((k) => String(rec[k] || '').split(':::').map((v) => v.trim()).filter(Boolean));
-  const name = cleanText(get(NAME) || [get(FIRST), get(MIDDLE), get(LAST)].filter(Boolean).join(' '), 80);
-  const phone = values(PHONE_RE).map(normalizePhone).find(Boolean) || null;
+  // O NIF às vezes vem no apelido, na empresa ou no cargo: sai do nome e vai para as notas
+  const nifs = [];
+  const notNif = (v) => { const n = nifOf(v); if (n) { nifs.push(n); return ''; } return v; };
+  const last = notNif(get(LAST));
+  const name = cleanText(get(NAME) || [get(FIRST), get(MIDDLE), last].filter(Boolean).join(' '), 80);
+  const phones = values(PHONE_RE);
+  const phone = phones.map(normalizePhone).find(Boolean) || null;
   const email = values(EMAIL_RE).map(normalizeEmail).find(Boolean) || null;
-  const notes = String(get(NOTES)).replace(/\r\n/g, '\n').trim().slice(0, 2000);
+  // O que elas escreveram à volta do contacto (quem é, NIF, terra, números estrangeiros) fica no topo das notas
+  const about = [notNif(get(ORG)), notNif(get(TITLE))].map((v) => v.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const city = get(CITY) || get(ADDRESS).split('\n').map((l) => l.trim()).filter((l) => l && !/^[A-Z]{2}$/.test(l)).join(', ');
+  const foreign = [...new Set(phones.filter((p) => !normalizePhone(p)))];
+  const head = [
+    about.length ? `Quem é: ${about.join(' · ')}` : '',
+    nifs.length ? `NIF: ${[...new Set(nifs)].join(', ')}` : '',
+    city ? `Terra: ${city.replace(/\s+/g, ' ')}` : '',
+    foreign.length ? `Telefone: ${foreign.join(', ')}` : '',
+  ].filter(Boolean).join('\n');
+  const body = String(get(NOTES)).replace(/\r\n/g, '\n').trim();
+  const notes = [head, body].filter(Boolean).join('\n\n').slice(0, 2000);
   return { name, phone, email, notes, birthday: parseBirthday(get(BIRTHDAY)) };
 }
 
@@ -87,7 +112,10 @@ async function importContacts(db, csv, now = new Date()) {
     const rec = Object.fromEntries(header.map((h, i) => [h, r[i] || '']));
     const c = contactFrom(rec);
     if (c.name.length < 2) { skipped++; continue; }
-    if (!byKey.has(keyOf(c))) byKey.set(keyOf(c), c);
+    const prev = byKey.get(keyOf(c));
+    // O mesmo contacto duas vezes: junta as notas em vez de perder as da segunda
+    if (prev) { if (c.notes && !prev.notes.includes(c.notes)) prev.notes = [prev.notes, c.notes].filter(Boolean).join('\n\n').slice(0, 2000); }
+    else byKey.set(keyOf(c), c);
   }
 
   let added = 0;
