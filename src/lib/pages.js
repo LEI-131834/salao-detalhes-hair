@@ -37,10 +37,30 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
  * Página pública com o nome do salão já no HTML: o WhatsApp, o Facebook e o Google não correm o JavaScript,
  * por isso o título e a pré-visualização do link (og:*) têm de vir do servidor, com endereços completos.
  */
+/**
+ * Versão curta do CSS e do JS (hash do conteúdo que é mesmo enviado: public/dist, senão o original).
+ * Vai no endereço (styles.css?v=...): a cada publicação o endereço muda e a Cloudflare e os telemóveis
+ * vão buscar a versão nova, em vez de mostrarem a antiga que tinham em cache.
+ */
+function assetVersion(file) {
+  for (const p of [path.join(ROOT, 'public', 'dist', file), path.join(ROOT, 'public', file)]) {
+    try { return require('node:crypto').createHash('sha1').update(fs.readFileSync(p)).digest('hex').slice(0, 10); } catch { /* tenta o seguinte */ }
+  }
+  return '';
+}
+
+function versioned(html, files) {
+  for (const f of files) {
+    const v = assetVersion(f);
+    if (v) html = html.split(`"/${f}"`).join(`"/${f}?v=${v}"`);
+  }
+  return html;
+}
+
 function buildPublicHtml(cfg = config) {
   const name = esc(cfg.shopName);
   const desc = esc(cfg.tagline ? `${cfg.tagline}. Marque online: escolha o serviço, o dia e a hora.` : 'Marque online: escolha o serviço, o dia e a hora.');
-  return fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8')
+  return versioned(fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8'), ['styles.css', 'app.js', 'img/logo-mark.svg'])
     .replace('<title>Marcações · Salão</title>', `<title>Marcações · ${name}</title>`)
     .replace('<meta name="apple-mobile-web-app-title" content="Salão">', `<meta name="apple-mobile-web-app-title" content="${name}">`)
     .replace('<meta property="og:image" content="/img/og.jpg">', [
@@ -94,4 +114,4 @@ const FONT_DIRS = {
   jost: path.join(ROOT, 'node_modules/@fontsource/jost/files'),
 };
 
-module.exports = { ROOT, PERMISSIONS_POLICY, helmetOptions, buildPublicHtml, buildAdminHtml, publicManifest, adminManifest, FONT_DIRS };
+module.exports = { ROOT, PERMISSIONS_POLICY, helmetOptions, versioned, buildPublicHtml, buildAdminHtml, publicManifest, adminManifest, FONT_DIRS };

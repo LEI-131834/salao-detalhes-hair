@@ -16,7 +16,7 @@ const optoutRoutes = require('./routes/optout');
 const legalRoutes = require('./routes/legal');
 
 const extras = require('./services/extras');
-const { ROOT, PERMISSIONS_POLICY, helmetOptions, buildPublicHtml, buildAdminHtml, publicManifest, adminManifest, FONT_DIRS } = require('./lib/pages');
+const { ROOT, PERMISSIONS_POLICY, helmetOptions, versioned, buildPublicHtml, buildAdminHtml, publicManifest, adminManifest, FONT_DIRS } = require('./lib/pages');
 
 /** Tira os preços de uma resposta JSON (em qualquer nível). */
 function stripPrices(v) {
@@ -177,7 +177,7 @@ function createApp({ db }) {
   // Ficha de anamnese capilar (a cliente abre o link que o salão lhe envia)
   app.get('/ficha', (req, res) => {
     res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-cache', 'Referrer-Policy': 'no-referrer' });
-    res.sendFile('ficha.html', { root: path.join(ROOT, 'public') });
+    res.type('html').send(versioned(fs.readFileSync(path.join(ROOT, 'public', 'ficha.html'), 'utf8'), ['styles.css', 'ficha.js']));
   });
   // Em produção, o JavaScript e o CSS compactados (npm run build) substituem os originais, se existirem
   if (config.isProduction) {

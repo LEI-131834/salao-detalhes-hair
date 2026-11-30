@@ -123,6 +123,8 @@
   const feature = (k) => Boolean(state.config && state.config.features && state.config.features[k]);
   // Com o WhatsApp automático ligado, o número passa para a API: os botões de WhatsApp manual deixam de servir
   const manualWa = () => !feature('autoWhatsapp') || feature('whatsappKeepsApp');
+  // Conta única: as cabeleireiras são só lugares em paralelo e não aparecem na gestão
+  const shared = () => feature('sharedTeam');
   // Por onde a cliente é avisada: email (se o servidor o tiver), senão WhatsApp automático, senão pelo salão
   const via = () => (feature('email') ? 'por email' : feature('autoWhatsapp') ? 'por WhatsApp' : 'por mensagem');
   /** Acerta os textos que dizem por onde a cliente é avisada (marcados com .js-via no HTML). */
@@ -941,8 +943,8 @@
     const sel = $('#l-who');
     let barbers = [];
     try { barbers = (await api('/api/barbers')).barbers; } catch { /* só a dona */ }
-    const opts = barbers.map((b) => el('option', { value: b.id }, b.name));
-    if (!barbers.some((b) => b.isOwner)) opts.unshift(el('option', { value: '' }, 'Gestão'));
+    const opts = shared() ? [el('option', { value: '' }, 'Salão')] : barbers.map((b) => el('option', { value: b.id }, b.name));
+    if (!shared() && !barbers.some((b) => b.isOwner)) opts.unshift(el('option', { value: '' }, 'Gestão'));
     sel.replaceChildren(...opts);
     let saved = null;
     try { saved = localStorage.getItem('bb_who'); } catch { /* sem armazenamento */ }
@@ -1469,7 +1471,7 @@
   function renderBarberFilter() {
     const box = $('#ag-barbers');
     const list = adm.barbers.filter((b) => b.active || b.id === adm.barberFilter);
-    box.hidden = list.length < 2 || !isOwner();
+    box.hidden = list.length < 2 || !isOwner() || shared();
     if (box.hidden) return;
     const tab = (id, label, sub, icon) => el('button', {
       type: 'button', class: 'team-tab', 'aria-pressed': String(adm.barberFilter === id),
@@ -1498,6 +1500,7 @@
       el('strong', { class: 'sm-n' }, `${s.n} marcaç${s.n === 1 ? 'ão' : 'ões'}`),
       el('span', { class: 'sm-money' }, money(s.cents)));
     box.hidden = false;
+    if (shared()) { box.replaceChildren(cell('Total', sum(bookings))); return; }
     if (sel) { box.replaceChildren(cell(sel.name, sum(bookings), barberColor(sel.id))); return; }
     const team = adm.barbers.filter((b) => b.active || bookings.some((x) => x.barberId === b.id));
     box.replaceChildren(
@@ -1761,7 +1764,7 @@
           !b.paid && b.loyalty && b.loyalty.available ? el('span', { class: 'badge badge-gift', title: 'Cartão de fidelização' }, '★ corte grátis') : null,
           b.seriesId ? el('span', { class: 'badge badge-manual', title: 'Marcação repetida' }, '↻ repete') : null,
           !b.noShow && b.noShowCount ? el('span', { class: 'badge badge-warn', title: 'Faltas no último ano' }, `já faltou ${b.noShowCount}×`) : null),
-        el('p', { class: 'bk-line bk-barber' }, el('span', { class: 'bf-dot', style: `--av:${barberColor(b.barberId)}`, 'aria-hidden': 'true' }), el('span', { class: 'bk-barber-name' }, b.barberName ? `Com ${b.barberName}` : 'Sem cabeleireira atribuída')),
+        shared() ? null : el('p', { class: 'bk-line bk-barber' }, el('span', { class: 'bf-dot', style: `--av:${barberColor(b.barberId)}`, 'aria-hidden': 'true' }), el('span', { class: 'bk-barber-name' }, b.barberName ? `Com ${b.barberName}` : 'Sem cabeleireira atribuída')),
         b.noPreference && feature('chooseBarber') ? el('p', { class: 'bk-line bk-nopref' }, 's/ preferência') : null,
         b.pending && b.warnings && b.warnings.length && !b.proposal ? el('p', { class: 'bk-line bk-warn', role: 'note' }, b.warnings.join(' ')) : null,
         b.counterFrom && !b.proposal ? el('p', { class: 'bk-line bk-proposal', role: 'note' }, `A cliente mudou o pedido (antes pedia ${b.counterFrom.weekday}, ${b.counterFrom.dateLabel} às ${b.counterFrom.time})`) : null,
@@ -2558,6 +2561,7 @@
       $('#ex-months').value = String(s.voucherMonths);
       $('#ex-multi').checked = s.multiService;
       $('#ex-barber').checked = s.chooseBarber;
+      $('#ex-shared').checked = s.sharedTeam;
       $('#ex-prices').checked = s.showPrices;
       $('#ex-ficha').checked = s.fichaFirstBooking;
       syncExtras();
@@ -2578,8 +2582,8 @@
       // No plano básico só se guarda a opção dos vários serviços (o resto não faz parte do plano)
       await api('/api/admin/extras', { method: 'PUT', body: hasExtrasPlan() ? {
         landing: $('#ex-landing').checked, about: $('#ex-about').value, loyalty: $('#ex-loyalty').checked, loyaltyEvery: Number($('#ex-every').value),
-        vouchers: $('#ex-vouchers').checked, voucherMonths: Number($('#ex-months').value), multiService: $('#ex-multi').checked, chooseBarber: $('#ex-barber').checked, showPrices: $('#ex-prices').checked, fichaFirstBooking: $('#ex-ficha').checked,
-      } : { multiService: $('#ex-multi').checked, chooseBarber: $('#ex-barber').checked, showPrices: $('#ex-prices').checked, fichaFirstBooking: $('#ex-ficha').checked } });
+        vouchers: $('#ex-vouchers').checked, voucherMonths: Number($('#ex-months').value), multiService: $('#ex-multi').checked, chooseBarber: $('#ex-barber').checked, sharedTeam: $('#ex-shared').checked, showPrices: $('#ex-prices').checked, fichaFirstBooking: $('#ex-ficha').checked,
+      } : { multiService: $('#ex-multi').checked, chooseBarber: $('#ex-barber').checked, sharedTeam: $('#ex-shared').checked, showPrices: $('#ex-prices').checked, fichaFirstBooking: $('#ex-ficha').checked } });
       state.config = await api('/api/config'); // o que está ligado muda logo na gestão
       toast('Guardado.');
     } catch (e) { $('#extras-error').textContent = e.message; }

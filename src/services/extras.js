@@ -7,7 +7,7 @@ const { config } = require('../config');
 const LOYALTY_EVERY = [5, 6, 8, 10, 12];
 const VOUCHER_MONTHS = [3, 6, 12, 24];
 const UP = 'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value';
-const KEYS = ['landing_enabled', 'multi_service_enabled', 'barber_choice_enabled', 'loyalty_enabled', 'loyalty_every', 'vouchers_enabled', 'voucher_months', 'about_text', 'show_prices', 'ficha_required'];
+const KEYS = ['landing_enabled', 'multi_service_enabled', 'barber_choice_enabled', 'loyalty_enabled', 'loyalty_every', 'vouchers_enabled', 'voucher_months', 'about_text', 'show_prices', 'ficha_required', 'shared_team'];
 
 async function getExtras(db) {
   const rows = await db.all(`SELECT key, value FROM settings WHERE key IN (${KEYS.map(() => '?').join(',')})`, ...KEYS);
@@ -26,6 +26,9 @@ async function getExtras(db) {
     stock: config.planStock,
     // A cliente escolhe a cabeleireira? Desligado: o salão atribui sempre ("sem preferência")
     chooseBarber: s.barber_choice_enabled === '1',
+    // Uma só conta para a equipa: as cabeleireiras são só "lugares" em paralelo (duas marcações à mesma hora),
+    // sem login, agenda nem totais por pessoa. Liga-se para salões em que trabalham todas juntas.
+    sharedTeam: s.shared_team === '1',
     loyalty: extra && s.loyalty_enabled === '1',
     loyaltyEvery: pick(s.loyalty_every, LOYALTY_EVERY, 10),
     vouchers: extra && s.vouchers_enabled === '1',
@@ -48,6 +51,7 @@ async function updateExtras(db, body = {}) {
   bool('landing', 'landing_enabled');
   bool('multiService', 'multi_service_enabled');
   bool('chooseBarber', 'barber_choice_enabled');
+  bool('sharedTeam', 'shared_team');
   bool('showPrices', 'show_prices');
   bool('fichaFirstBooking', 'ficha_required');
   bool('loyalty', 'loyalty_enabled');

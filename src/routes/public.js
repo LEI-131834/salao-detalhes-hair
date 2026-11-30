@@ -68,7 +68,7 @@ router.get('/config', async (req, res) => {
     maxAdvanceDays: settings.maxAdvanceDays,
     requireApproval: await bookings.requiresApproval(req.app.locals.db),
     // O que está ligado (Definições → Página, fidelização e vales)
-    features: await (async () => { const x = await extras.getExtras(req.app.locals.db); return { plan: x.plan, landing: x.landing, multiService: x.multiService, chooseBarber: x.chooseBarber, showPrices: x.showPrices, fichaFirstBooking: x.fichaFirstBooking, stock: x.stock, autoWhatsapp: waProvider.isConfigured(), whatsappKeepsApp: waProvider.keepsApp(), email: require('../notifiers/email').isConfigured(), loyalty: x.loyalty, loyaltyEvery: x.loyaltyEvery, vouchers: x.vouchers }; })(),
+    features: await (async () => { const x = await extras.getExtras(req.app.locals.db); return { plan: x.plan, landing: x.landing, multiService: x.multiService, chooseBarber: x.chooseBarber && !x.sharedTeam, sharedTeam: x.sharedTeam, showPrices: x.showPrices, fichaFirstBooking: x.fichaFirstBooking, stock: x.stock, autoWhatsapp: waProvider.isConfigured(), whatsappKeepsApp: waProvider.keepsApp(), email: require('../notifiers/email').isConfigured(), loyalty: x.loyalty, loyaltyEvery: x.loyaltyEvery, vouchers: x.vouchers }; })(),
   });
 });
 
