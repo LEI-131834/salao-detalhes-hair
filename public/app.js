@@ -2584,8 +2584,8 @@
       // No plano básico só se guarda a opção dos vários serviços (o resto não faz parte do plano)
       await api('/api/admin/extras', { method: 'PUT', body: hasExtrasPlan() ? {
         landing: $('#ex-landing').checked, about: $('#ex-about').value, loyalty: $('#ex-loyalty').checked, loyaltyEvery: Number($('#ex-every').value),
-        vouchers: $('#ex-vouchers').checked, voucherMonths: Number($('#ex-months').value), multiService: $('#ex-multi').checked, chooseBarber: $('#ex-barber').checked, sharedTeam: $('#ex-shared').checked, showPrices: $('#ex-prices').checked, fichaFirstBooking: $('#ex-ficha').checked,
-      } : { multiService: $('#ex-multi').checked, chooseBarber: $('#ex-barber').checked, sharedTeam: $('#ex-shared').checked, showPrices: $('#ex-prices').checked, fichaFirstBooking: $('#ex-ficha').checked } });
+        vouchers: $('#ex-vouchers').checked, voucherMonths: Number($('#ex-months').value), multiService: $('#ex-multi').checked, chooseBarber: $('#ex-barber').checked, showPrices: $('#ex-prices').checked, fichaFirstBooking: $('#ex-ficha').checked,
+      } : { multiService: $('#ex-multi').checked, chooseBarber: $('#ex-barber').checked, showPrices: $('#ex-prices').checked, fichaFirstBooking: $('#ex-ficha').checked } });
       state.config = await api('/api/config'); // o que está ligado muda logo na gestão
       toast('Guardado.');
     } catch (e) { $('#extras-error').textContent = e.message; }
