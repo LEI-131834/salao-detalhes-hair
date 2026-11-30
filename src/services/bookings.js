@@ -246,6 +246,23 @@ async function onlyBarber(t) {
 }
 
 /**
+ * Marcação feita na gestão sem escolher cabeleireira (salão com "uma só conta"): fica no primeiro lugar
+ * que esteja livre a essa hora. Se estiverem todos ocupados, fica no primeiro e o aviso de conflito
+ * normal ("Já há uma marcação...") pede confirmação antes de forçar.
+ */
+async function freePlaceFor(t, { service, start }) {
+  const team = await availability.getActiveBarbers(t);
+  if (team.length <= 1) return team[0];
+  const end = new Date(start.getTime() + service.duration_min * MIN);
+  for (const b of team) {
+    const busy = await t.get(`SELECT 1 AS x FROM bookings WHERE barber_id = ? AND status = 'confirmed'
+      AND (approval IS NULL OR approval <> 'pending') AND start_at < ? AND end_at > ? LIMIT 1`, b.id, end.toISOString(), start.toISOString());
+    if (!busy) return b;
+  }
+  return team[0];
+}
+
+/**
  * "Sem preferência": entre as cabeleireiras livres à hora escolhida, fica o que tem menos marcações
  * nesse dia (reparte o trabalho); em caso de empate, o primeiro pela ordem da gestão.
  */
@@ -341,7 +358,9 @@ async function createBooking(db, input, { source, now, ip = null }) {
       // Com aprovação ligada, fica "por aceitar" (o horário fica guardado até o salão decidir)
       if (requestMode) approval = 'pending';
     } else {
-      barber = input.barberId ? await availability.getBarber(t, input.barberId, { activeOnly: false }) : await onlyBarber(t);
+      const sharedTeam = !input.barberId && (await t.get("SELECT value FROM settings WHERE key = 'shared_team'") || {}).value === '1';
+      barber = input.barberId ? await availability.getBarber(t, input.barberId, { activeOnly: false })
+        : sharedTeam ? await freePlaceFor(t, { service, start }) : await onlyBarber(t);
       if (!barber) throw new HttpError(400, input.barberId ? 'Essa cabeleireira não existe.' : 'Escolha a cabeleireira.', { fields: { barberId: 'Cabeleireira inválida.' } });
       eff = availability.effectiveService(service, barber.id, overrides);
       const extraWarnings = eff ? [] : [`${barber.name} normalmente não faz este serviço.`];

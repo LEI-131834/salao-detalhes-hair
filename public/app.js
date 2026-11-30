@@ -876,6 +876,7 @@
   const selectedBarber = () => {
     // A cabeleireira só tem a agenda dele
     if (!isOwner()) return adm.barbers.find((b) => b.id === adm.me.barberId) || { id: adm.me.barberId, name: adm.me.name, initials: adm.me.name.slice(0, 1).toUpperCase(), daysOff: [], active: true };
+    if (shared()) return null; // conta única: a agenda é sempre a do salão
     return adm.barberFilter === 'all' ? null : adm.barbers.find((b) => b.id === adm.barberFilter) || null;
   };
   const activeBarbers = () => adm.barbers.filter((b) => b.active);
@@ -1516,6 +1517,7 @@
     const sel = selectedBarber();
     if (adm.range === 'week') return Array.from({ length: 7 }, (_, i) => ({ date: addDays(from, i), barber: sel }));
     const team = adm.barbers.filter((b) => b.active || bookings.some((x) => x.barberId === b.id));
+    if (shared()) return [{ date: from, barber: null }]; // conta única: uma coluna do salão, marcações lado a lado
     if (!sel && team.length > 1) return team.map((b) => ({ date: from, barber: b }));
     return [{ date: from, barber: sel || team[0] || null }];
   }
@@ -1633,11 +1635,11 @@
           type: 'button',
           class: `wk-bk${b.pending ? ' pending' : ''}${b.ended ? ' done' : ''}${adm.newIds.has(b.id) ? ' new' : ''}`,
           style: `top:${y(it.s) + 1}px;height:${Math.max(hpx - 2, 24)}px;left:calc(${(it.lane / it.n) * 100}% + 2px);width:calc(${100 / it.n}% - 4px);--bk:${barberColor(b.barberId)}`,
-          'aria-label': `${b.time} a ${b.endTime}, ${b.customerName}, ${b.serviceName}${b.barberName ? `, com ${b.barberName}` : ''}${b.pending ? ', por aceitar' : ''}`,
+          'aria-label': `${b.time} a ${b.endTime}, ${b.customerName}, ${b.serviceName}${b.barberName && !shared() ? `, com ${b.barberName}` : ''}${b.pending ? ', por aceitar' : ''}`,
           onclick: (ev) => { ev.stopPropagation(); openBookingDialog(b); },
         }, el('b', {}, b.customerName), el('span', { class: 'wk-t' }, `${b.time}–${b.endTime}${wide && hpx < 66 ? ` · ${b.serviceName}` : ''}`),
           hpx >= 66 ? el('span', { class: 'wk-s' }, wide ? `${b.serviceName} · ${b.priceLabel}` : b.serviceName) : null,
-          mixed && b.barberName && hpx >= 50 ? el('span', { class: 'wk-br' }, b.barberName) : null));
+          !shared() && mixed && b.barberName && hpx >= 50 ? el('span', { class: 'wk-br' }, b.barberName) : null));
       }
 
       if (d === today) {
@@ -2653,7 +2655,7 @@
           kpi(t.receivedLabel, 'recebido', t.unpaid ? `${t.unpaid} por cobrar` : 'tudo cobrado'),
           kpi(t.tipsLabel, 'gorjetas'),
           kpi(`${t.noShowRate} %`, 'faltas', `${t.noShows} falta${t.noShows === 1 ? '' : 's'} · ${t.cancelled} cancelada${t.cancelled === 1 ? '' : 's'}`)),
-        r.byBarber.length ? el('div', { class: 'card rp-card' }, el('h3', {}, 'Por cabeleireira'),
+        r.byBarber.length && !shared() ? el('div', { class: 'card rp-card' }, el('h3', {}, 'Por cabeleireira'),
           table(['Cabeleireira', 'Concl.', 'Faltas', 'Faturação', 'Gorjetas', 'Comissão'],
             r.byBarber.map((b) => [b.name, b.done, b.noShows, b.revenueLabel, b.tipsLabel, b.commissionPct ? `${b.commissionLabel} (${b.commissionPct} %)` : '—']), { stack: true })) : null,
         r.byMethod.length ? el('div', { class: 'card rp-card' }, el('h3', {}, 'Caixa por método'),
@@ -3053,6 +3055,10 @@
       const team = activeBarbers();
       bsel.replaceChildren(...(isOwner() ? team : [selectedBarber()]).map((x) => el('option', { value: x.id }, x.name)));
       bsel.disabled = !isOwner();
+      // Conta única: não se escolhe cabeleireira; a marcação fica no lugar que estiver livre
+      if (shared()) bsel.replaceChildren(el('option', { value: '' }, 'Lugar livre'));
+      bsel.closest('.field').hidden = shared();
+      bsel.required = !shared();
       const b = adm.editing;
       if (b && b.barberId && !team.some((x) => x.id === b.barberId)) bsel.prepend(el('option', { value: b.barberId }, `${b.barberName} (inativo)`));
       const has = (id) => id && [...bsel.options].some((o) => o.value === String(id));
@@ -3117,10 +3123,10 @@
     const serviceId = $('#m-service').value;
     const barberId = $('#m-barber').value;
     const date = $('#m-date').value;
-    if (!serviceId || !date || !barberId) { box.replaceChildren(); return; }
+    if (!serviceId || !date || (!barberId && !shared())) { box.replaceChildren(); return; }
     box.replaceChildren(el('p', { class: 'muted loading small' }, 'A carregar…'));
     try {
-      const { slots } = await api(`/api/availability/slots?serviceId=${serviceId}&barberId=${barberId}&date=${date}`);
+      const { slots } = await api(`/api/availability/slots?serviceId=${serviceId}${barberId ? `&barberId=${barberId}` : ''}&date=${date}`);
       box.replaceChildren();
       if (!slots.length) { box.append(el('p', { class: 'muted small slots-note' }, 'Esta cabeleireira não tem horas livres online neste dia. Pode escrever uma hora acima e forçar.')); return; }
       for (const t of slots) {
@@ -3151,7 +3157,7 @@
     try {
       if (adm.editing) {
         const { booking } = await api(`/api/admin/bookings/${adm.editing.id}`, { method: 'PUT', body });
-        toast(`Marcação alterada: ${booking.customerName}, ${booking.dateLabel} às ${booking.time} com ${booking.barberName}.`);
+        toast(`Marcação alterada: ${booking.customerName}, ${booking.dateLabel} às ${booking.time}${shared() ? '' : ` com ${booking.barberName}`}.`);
         showPanel('agenda');
         return;
       }
@@ -3159,7 +3165,7 @@
       if (created) {
         toast(`${created} marcações criadas para ${booking.customerName}.${skipped.length ? ` Saltadas (ocupadas): ${skipped.map((x) => x.dateLabel.slice(0, 5)).join(', ')}.` : ''}`, skipped.length > 0);
         $('#m-repeat').value = '0'; $('#m-count-field').hidden = true;
-      } else toast(`Marcação guardada: ${booking.customerName}, ${booking.dateLabel} às ${booking.time} com ${booking.barberName}.`);
+      } else toast(`Marcação guardada: ${booking.customerName}, ${booking.dateLabel} às ${booking.time}${shared() ? '' : ` com ${booking.barberName}`}.`);
       ['name', 'phone', 'email', 'notes', 'time'].forEach((k) => { f[k].value = ''; });
       loadManualSlots();
     } catch (e) {
@@ -3185,10 +3191,11 @@
       await ensureAdminBarbers();
       const bsel = $('#b-barber');
       const prev = bsel.value;
-      bsel.replaceChildren(...(isOwner()
+      bsel.replaceChildren(...(shared() ? [el('option', { value: '' }, 'Todo o salão (fechado)')] : isOwner()
         ? [el('option', { value: '' }, 'Todo o salão (fechada)'), ...activeBarbers().map((x) => el('option', { value: x.id }, `Só ${x.name}`))]
         : [el('option', { value: selectedBarber().id }, `Só eu (${selectedBarber().name})`)]));
       bsel.disabled = !isOwner();
+      bsel.closest('.field').hidden = shared();
       if (prev && [...bsel.options].some((o) => o.value === prev)) bsel.value = prev;
       // Por defeito bloqueia-se só quem entrou (fechar o salão inteiro tem de ser escolhido de propósito)
       else if (adm.me && adm.me.barberId && [...bsel.options].some((o) => o.value === String(adm.me.barberId))) bsel.value = String(adm.me.barberId);

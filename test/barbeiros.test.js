@@ -146,3 +146,14 @@ test('a marcação guarda o nome da cabeleireira e as mensagens dizem com quem �
   await admin.updateBarber(db, ana, { name: 'Ana Sofia' });
   assert.equal((await db.get('SELECT barber_name FROM bookings WHERE id = ?', row.id)).barber_name, 'Ana');
 });
+
+test('conta única: marcação manual sem cabeleireira fica no lugar livre; com os dois ocupados pede para forçar', async () => {
+  const { db, rui, ana, ze } = await teamDb();
+  await db.run('UPDATE barbers SET active = 0 WHERE id = ?', ze); // duas a trabalhar, como no salão
+  await db.run("INSERT INTO settings (key, value) VALUES ('shared_team', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value");
+  const mk = (name) => bookings.createBooking(db, bookings.validateManualInput({ serviceId: serviceId(db, 'Corte'), date: FRIDAY, time: '10:00', name }), { source: 'manual', now: NOW });
+  const a = await mk('Ana Um');
+  const b = await mk('Bia Dois');
+  assert.deepEqual([a.barber_id, b.barber_id].sort(), [rui, ana].sort(), 'duas clientes à mesma hora, uma em cada lugar');
+  await expectHttp(() => mk('Cris Tres'), 409);
+});
