@@ -65,7 +65,7 @@ const versionIcons = (icons) => icons.map((i) => ({ ...i, src: withV(i.src) }));
 function buildPublicHtml(cfg = config) {
   const name = esc(cfg.shopName);
   const desc = esc(cfg.tagline ? `${cfg.tagline}. Marque online: escolha o serviço, o dia e a hora.` : 'Marque online: escolha o serviço, o dia e a hora.');
-  return versioned(fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8'), ['styles.css', 'app.js', 'img/logo-mark.svg', ...ICONS])
+  return versioned(fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8'), ['styles.css', 'app.js', 'img/logo-mark.svg', 'img/logo-cabelo.jpg', ...ICONS])
     .replace('<title>Marcações · Salão</title>', `<title>Marcações · ${name}</title>`)
     .replace('<meta name="apple-mobile-web-app-title" content="Salão">', `<meta name="apple-mobile-web-app-title" content="${name}">`)
     .replace('<meta property="og:image" content="/img/og.jpg">', [
