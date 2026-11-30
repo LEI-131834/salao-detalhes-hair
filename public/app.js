@@ -74,8 +74,8 @@
   }
   const daysInMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
   // Cor de cada cabeleireira (pelo id, para ser sempre a mesma em todo o lado)
-  const BARBER_COLORS = ['#a95b70', '#b8923f', '#7d5a8c', '#c97b84', '#8c7a3c', '#9a4f63', '#c9a06a', '#6f5766'];
-  const barberColor = (id) => (id ? BARBER_COLORS[(id - 1) % BARBER_COLORS.length] : '#b09a9f');
+  const BARBER_COLORS = ['#6f7a4f', '#8b6b47', '#5b3f2c', '#9c8a5e', '#7c8b6a', '#a0785a', '#4f5a3a', '#b39b7a'];
+  const barberColor = (id) => (id ? BARBER_COLORS[(id - 1) % BARBER_COLORS.length] : '#a89a88');
   const WEEKDAYS_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const mondayOf = (d) => addDays(d, -((weekday(d) + 6) % 7));
 

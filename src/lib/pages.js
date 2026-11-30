@@ -80,7 +80,7 @@ function adminManifest(cfg = config) {
   return JSON.stringify({
     name: `${cfg.shopName} — Gestão`, short_name: 'Gestão', lang: 'pt-PT',
     id: cfg.adminPath, start_url: cfg.adminPath, scope: '/', display: 'standalone', orientation: 'portrait',
-    background_color: '#e7e6db', theme_color: '#e7e6db',
+    background_color: '#eee6d8', theme_color: '#eee6d8',
     icons: [
       { src: '/img/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/img/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
