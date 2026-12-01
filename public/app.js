@@ -2043,6 +2043,7 @@
       $('#cl-formula').value = c.formula || '';
       $('#cl-notes').value = c.notes || '';
       $('#cl-notes-meta').textContent = c.notesUpdated ? `Atualizada a ${c.notesUpdated}` : '';
+      requestAnimationFrame(fitClientNotes);
       const STATE = { done: ['Concluída', ''], upcoming: ['Marcada', 'badge-online'], pending: ['Por aceitar', 'badge-pending'], expired: ['Não tratado', 'badge-warn'], no_show: ['Faltou', 'badge-noshow'], cancelled: ['Cancelada', 'badge-warn'] };
       const historyRow = (h) => el('li', { class: `cl-h cl-h-${h.state}` },
         el('span', { class: 'cl-h-date' }, h.dateLabel, el('small', {}, h.time)),
@@ -2478,6 +2479,15 @@
     show();
     return box;
   }
+
+  // As caixas da ficha crescem até caber o texto todo (o histórico de cores lê-se sem scroll lá dentro)
+  const CL_NOTE_FIELDS = ['#cl-allergies', '#cl-formula', '#cl-notes'];
+  function fitTextarea(t) {
+    if (!t.offsetParent) return;
+    t.style.height = 'auto';
+    t.style.height = `${t.scrollHeight + 2}px`;
+  }
+  function fitClientNotes() { CL_NOTE_FIELDS.forEach((sel) => fitTextarea($(sel))); }
 
   async function saveClientNotes(ev) {
     ev.preventDefault();
@@ -4039,6 +4049,7 @@
     $('#cl-q').addEventListener('input', () => { clearTimeout(clientSearchTimer); clientSearchTimer = setTimeout(loadClients, 250); });
     $('#cl-back').addEventListener('click', loadClients);
     $('#cl-notes-form').addEventListener('submit', saveClientNotes);
+    CL_NOTE_FIELDS.forEach((sel) => $(sel).addEventListener('input', (e) => fitTextarea(e.target)));
     $$('.rp-periods .seg-btn').forEach((b) => b.addEventListener('click', () => loadReports({ period: b.dataset.period })));
     ['#rp-from', '#rp-to'].forEach((s) => $(s).addEventListener('change', () => { $$('.rp-periods .seg-btn').forEach((x) => x.setAttribute('aria-pressed', 'false')); loadReports(); }));
     $('#rp-barber').addEventListener('change', () => loadReports());
