@@ -137,6 +137,62 @@ test('rotas: perguntas e envio públicos; a ficha aparece na ficha de cliente da
   }
 });
 
+test('link pessoal: a ficha fica sempre na cliente do link, mesmo com outro telemóvel ou sem telemóvel', async () => {
+  const db = await testDb();
+  // Cliente importada sem email (como as do Google Contactos)
+  await db.run("INSERT INTO client_contacts (client_key, name, phone, email, birthday, source, created_at) VALUES ('p:910000111', 'Marta Exemplo', '910000111', NULL, NULL, 'google', ?)", NOW.toISOString());
+  const token = await anamnese.linkTokenFor(db, 'p:910000111', NOW);
+  assert.equal(await anamnese.linkTokenFor(db, 'p:910000111', NOW), token, 'é sempre o mesmo link');
+  assert.deepEqual(await anamnese.prefillForToken(db, token), { nome: 'Marta Exemplo', telemovel: '910000111', email: '' });
+
+  // Escreve o número do marido: fica na Marta, não cria outra cliente
+  const r = await anamnese.submit(db, { answers: { ...base, nome: 'Marta E.', telemovel: '918765432', email: 'marta@example.com' }, consent: true, token }, NOW);
+  assert.equal(r.key, 'p:910000111');
+  // Sem telemóvel: também fica na Marta
+  const r2 = await anamnese.submit(db, { answers: { ...base, telemovel: '' }, consent: true, token }, NOW);
+  assert.equal(r2.key, 'p:910000111');
+  assert.equal(await clients.countClients(db, {}), 1, 'sem clientes repetidas');
+  assert.equal((await anamnese.latestForKey(db, 'p:910000111')).versions, 2);
+  const card = await clients.getClient(db, 'p:910000111', { now: AFTER });
+  assert.deepEqual([card.phone, card.email, card.birthday], ['910000111', 'marta@example.com', '4 de maio de 1991'], 'completa o que faltava, sem trocar o telemóvel');
+
+  await expectHttp(() => anamnese.submit(db, { answers: base, consent: true, token: 'x'.repeat(20) }, NOW), 404);
+  await expectHttp(() => anamnese.prefillForToken(db, '../../etc'), 404);
+});
+
+test('link pessoal: rotas (página, dados preenchidos e o link na ficha da gestão)', async () => {
+  const db = await testDb();
+  await db.run("INSERT INTO client_contacts (client_key, name, phone, email, birthday, source, created_at) VALUES ('p:910000111', 'Marta Exemplo', '910000111', NULL, NULL, 'google', ?)", NOW.toISOString());
+  clock.setClock(AFTER);
+  const server = createApp({ db }).listen(0);
+  await new Promise((r) => server.once('listening', r));
+  const host = `http://127.0.0.1:${server.address().port}`;
+  const call = (path, { method = 'GET', body, cookie, csrf } = {}) => fetch(host + path, {
+    method, headers: { 'Content-Type': 'application/json', Origin: host, ...(cookie ? { Cookie: cookie, 'X-CSRF-Token': csrf } : {}) }, body: body ? JSON.stringify(body) : undefined,
+  });
+  try {
+    const login = await call('/api/admin/login', { method: 'POST', body: { password: 'palavra-passe-da-dona' } });
+    const data = await login.json();
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const { client } = await (await call('/api/admin/clients/p:910000111', { cookie, csrf: data.csrfToken })).json();
+    assert.match(client.fichaUrl, /^http:\/\/localhost:3000\/ficha\/[A-Za-z0-9_-]{16,64}$/);
+    const path = new URL(client.fichaUrl).pathname;
+    const token = path.split('/').pop();
+    const page = await fetch(host + path);
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /Ficha de anamnese capilar/);
+    const def = await (await call(`/api/ficha?t=${token}`)).json();
+    assert.deepEqual(def.prefill, { nome: 'Marta Exemplo', telemovel: '910000111', email: '' });
+    assert.equal((await call('/api/ficha?t=nao-existe-este-codigo')).status, 404);
+    const sent = await call('/api/ficha', { method: 'POST', body: { answers: { ...base, telemovel: '' }, consent: true, token } });
+    assert.equal(sent.status, 201);
+    assert.equal((await anamnese.latestForKey(db, 'p:910000111')).versions, 1);
+  } finally {
+    server.close();
+    clock.resetClock?.();
+  }
+});
+
 test('privacidade: fala da ficha de anamnese e dos dados de saúde', async () => {
   const db = await testDb();
   const server = createApp({ db }).listen(0);

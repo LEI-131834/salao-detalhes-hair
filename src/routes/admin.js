@@ -334,7 +334,10 @@ router.get('/clients-debts', async (req, res) => {
 router.get('/clients/:key', async (req, res) => {
   await clientAccess(req, req.params.key);
   const client = await clients.getClient(req.app.locals.db, req.params.key, { barberId: clientScope(req), now: clock.now() });
-  res.json({ client: { ...client, loyalty: await loyalty.loyaltyForKey(req.app.locals.db, req.params.key, clock.now()), anamnese: await anamneseSvc.latestForKey(req.app.locals.db, req.params.key) } });
+  const db = req.app.locals.db;
+  res.json({ client: { ...client, loyalty: await loyalty.loyaltyForKey(db, req.params.key, clock.now()), anamnese: await anamneseSvc.latestForKey(db, req.params.key),
+    // Link pessoal da ficha de anamnese: o que a cliente preencher fica sempre nesta ficha
+    fichaUrl: `${config.baseUrl}/ficha/${await anamneseSvc.linkTokenFor(db, req.params.key, clock.now())}` } });
 });
 router.put('/clients/:key/notes', async (req, res) => {
   await clientAccess(req, req.params.key);

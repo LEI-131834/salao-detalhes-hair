@@ -236,9 +236,11 @@ router.post('/manage/:token/reschedule', async (req, res) => {
 
 // Evento de calendário (.ics) da marcação. Só com o código aleatório da própria marcação.
 // Ficha de anamnese capilar (a cliente preenche num link): perguntas e envio
-router.get('/ficha', (req, res) => {
-  res.set('Cache-Control', 'no-cache');
-  res.json({ shopName: config.shopName, sections: anamneseDef.publicDefinition(), privacyUrl: '/privacidade' });
+router.get('/ficha', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  // Link pessoal (?t=...): o nome e o telemóvel da cliente já vêm preenchidos
+  const prefill = req.query.t ? await anamnese.prefillForToken(req.app.locals.db, String(req.query.t)) : null;
+  res.json({ shopName: config.shopName, sections: anamneseDef.publicDefinition(), privacyUrl: '/privacidade', prefill });
 });
 router.post('/ficha', async (req, res) => {
   const r = await anamnese.submit(req.app.locals.db, req.body, clock.now());

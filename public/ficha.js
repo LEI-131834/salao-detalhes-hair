@@ -132,7 +132,7 @@
     $('#anam-next').disabled = true;
     $('#anam-error').textContent = '';
     try {
-      await api('/api/ficha', { method: 'POST', body: { answers: state.answers, consent: true } });
+      await api('/api/ficha', { method: 'POST', body: { answers: state.answers, consent: true, ...(state.token ? { token: state.token } : {}) } });
       // Primeira marcação: a ficha está feita, envia agora o pedido que ficou guardado
       if (state.draft) {
         try {
@@ -160,8 +160,12 @@
 
   async function init() {
     try {
-      const def = await api('/api/ficha');
+      // Link pessoal (/ficha/<código>): a ficha fica sempre na cliente a quem o salão a enviou
+      const m = /^\/ficha\/([A-Za-z0-9_-]{16,64})\/?$/.exec(location.pathname);
+      state.token = m ? m[1] : null;
+      const def = await api(state.token ? `/api/ficha?t=${encodeURIComponent(state.token)}` : '/api/ficha');
       state.sections = def.sections;
+      if (def.prefill) for (const [k, v] of Object.entries(def.prefill)) if (v) state.answers[k] = v;
       // Vem da primeira marcação: os dados já preenchidos (telemóvel e email ficam fixos, para ligar a ficha à marcação)
       if (new URLSearchParams(location.search).get('primeira') === '1') {
         try { state.draft = JSON.parse(sessionStorage.getItem('salao.pedido')); } catch { state.draft = null; }

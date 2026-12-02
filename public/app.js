@@ -2038,11 +2038,13 @@
       renderLoyalty($('#cl-loyalty'), c.loyalty);
       renderAnamnese(c.anamnese);
       // Enviar a ficha é escolha do salão (só a quem faz terapia, por exemplo): WhatsApp com a mensagem pronta
+      // Link pessoal desta cliente (o que ela preencher fica sempre nesta ficha)
+      adm.fichaUrl = c.fichaUrl ? `${location.origin}${new URL(c.fichaUrl).pathname}` : `${location.origin}/ficha`;
       const anamWa = $('#cl-anam-wa');
       anamWa.hidden = !c.phone;
       if (c.phone) {
         const first = String(c.name || '').trim().split(/\s+/)[0] || '';
-        const msg = `Olá ${first}! Antes da sua sessão, pode preencher esta ficha rápida sobre o seu cabelo? Demora uns minutos: ${location.origin}/ficha\n${state.config.shopName}`;
+        const msg = `Olá ${first}! Antes da sua sessão, pode preencher esta ficha rápida sobre o seu cabelo? Demora uns minutos: ${adm.fichaUrl}\n${state.config.shopName}`;
         anamWa.href = `https://wa.me/351${c.phone}?text=${encodeURIComponent(msg)}`;
       }
       // As alergias da ficha de anamnese também aparecem em destaque no topo (se não houver já um aviso escrito à mão)
@@ -2092,7 +2094,7 @@
     box.replaceChildren(el('p', { class: 'muted small anam-view-empty' }, `Preenchida a ${when}${a.versions > 1 ? ` (a mais recente de ${a.versions})` : ''}`), det);
   }
   $('#cl-anam-copy').addEventListener('click', async () => {
-    const url = `${location.origin}/ficha`;
+    const url = adm.fichaUrl || `${location.origin}/ficha`;
     try { await navigator.clipboard.writeText(url); toast('Link da ficha copiado.'); } catch { window.prompt('Copie o link da ficha:', url); }
   });
 

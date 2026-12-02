@@ -294,6 +294,8 @@ async function migrate(db) {
   // Ficha de anamnese capilar preenchida pela cliente (respostas em JSON, ligada à ficha pela chave da cliente)
   await db.run('CREATE TABLE IF NOT EXISTS anamnese (id INTEGER PRIMARY KEY AUTOINCREMENT, client_key TEXT NOT NULL, answers TEXT NOT NULL, consent_at TEXT NOT NULL, created_at TEXT NOT NULL)');
   await db.run('CREATE INDEX IF NOT EXISTS idx_anamnese_client ON anamnese (client_key, id)');
+  // Link pessoal da ficha de anamnese (um por cliente): o que for preenchido nele vai sempre para essa cliente
+  await db.run('CREATE TABLE IF NOT EXISTS anamnese_links (token TEXT PRIMARY KEY, client_key TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL)');
   // Telemóvel e email de quem preencheu (para saber se já a preencheu quando volta a marcar)
   const anamCols = new Set((await db.all('PRAGMA table_info(anamnese)')).map((c) => c.name));
   if (!anamCols.has('phone')) await db.run('ALTER TABLE anamnese ADD COLUMN phone TEXT');
