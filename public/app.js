@@ -2037,6 +2037,14 @@
         el('button', { type: 'button', class: 'btn btn-small btn-primary', onclick: () => { adm.prefillClient = { name: c.name, phone: c.phone, email: c.email }; showPanel('manual'); } }, 'Nova marcação para esta cliente')].filter(Boolean));
       renderLoyalty($('#cl-loyalty'), c.loyalty);
       renderAnamnese(c.anamnese);
+      // Enviar a ficha é escolha do salão (só a quem faz terapia, por exemplo): WhatsApp com a mensagem pronta
+      const anamWa = $('#cl-anam-wa');
+      anamWa.hidden = !c.phone;
+      if (c.phone) {
+        const first = String(c.name || '').trim().split(/\s+/)[0] || '';
+        const msg = `Olá ${first}! Antes da sua sessão, pode preencher esta ficha rápida sobre o seu cabelo? Demora uns minutos: ${location.origin}/ficha\n${state.config.shopName}`;
+        anamWa.href = `https://wa.me/351${c.phone}?text=${encodeURIComponent(msg)}`;
+      }
       // As alergias da ficha de anamnese também aparecem em destaque no topo (se não houver já um aviso escrito à mão)
       if (!c.allergies && c.anamnese && c.anamnese.alerts.length) { $('#cl-alert').hidden = false; $('#cl-alert').textContent = `⚠ ${c.anamnese.alerts.join(' · ')}`; }
       $('#cl-allergies').value = c.allergies || '';
