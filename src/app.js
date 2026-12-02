@@ -154,7 +154,7 @@ function createApp({ db }) {
   app.get('/sw.js', (req, res) => {
     res.set({ 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' });
     // Com `root`, só o nome do ficheiro conta para a regra dos ficheiros ocultos (o projeto pode estar
-    // numa pasta com "." no caminho, ex.: .claude/worktrees/…, e aí o sendFile recusava o ficheiro).
+    // numa pasta com "." no caminho, ex.: pastas de trabalho temporárias, e aí o sendFile recusava o ficheiro).
     res.sendFile('sw.js', { root: path.join(ROOT, 'public') });
   });
   // Página das clientes com o nome do salão e a pré-visualização do link já no HTML (ver buildPublicHtml)

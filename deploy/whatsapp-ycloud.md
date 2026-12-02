@@ -95,7 +95,7 @@ O mais fácil é fazer isto **no salão, pessoalmente**. Por chamada também dá
 
 ---
 
-# PARTE 2 — Parte técnica (feita pelo Claude, sem as donas)
+# PARTE 2 — Parte técnica (feita pelo técnico, sem as donas)
 
 ## Configuração
 1. Pôr o número em `YCLOUD_WHATSAPP_FROM` no `.env`.
