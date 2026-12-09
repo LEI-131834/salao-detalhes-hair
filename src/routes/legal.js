@@ -23,6 +23,7 @@ router.get('/privacidade', (req, res) => {
       <li>Nome, email e telemóvel que indicar na marcação.</li>
       <li>Os dados da marcação: serviço, cabeleireira, dia e hora.</li>
       <li>Se preencher a <strong>ficha de anamnese capilar</strong>: as suas respostas sobre o cabelo, o couro cabeludo, hábitos e saúde (dados de saúde, só com o seu consentimento). Só as cabeleireiras do salão as veem, e servem para preparar e acompanhar os seus tratamentos. Pode pedir para as apagar a qualquer momento.</li>
+      <li>Se assinar no salão o <strong>consentimento de proteção de dados</strong>: o que autorizou, o nome e a assinatura, para o salão poder provar o que foi autorizado. Pode retirar qualquer autorização a qualquer momento.</li>
       <li>Por segurança, o endereço IP de onde a marcação foi feita, apagado automaticamente ao fim de 30 dias.</li>
     </ul>
 

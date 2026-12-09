@@ -2037,6 +2037,7 @@
         el('button', { type: 'button', class: 'btn btn-small btn-primary', onclick: () => { adm.prefillClient = { name: c.name, phone: c.phone, email: c.email }; showPanel('manual'); } }, 'Nova marcação para esta cliente')].filter(Boolean));
       renderLoyalty($('#cl-loyalty'), c.loyalty);
       renderAnamnese(c.anamnese);
+      renderConsent(c);
       // Enviar a ficha é escolha do salão (só a quem faz terapia, por exemplo): WhatsApp com a mensagem pronta
       // Link pessoal desta cliente (o que ela preencher fica sempre nesta ficha)
       adm.fichaUrl = c.fichaUrl ? `${location.origin}${new URL(c.fichaUrl).pathname}` : `${location.origin}/ficha`;
@@ -2096,6 +2097,128 @@
   $('#cl-anam-copy').addEventListener('click', async () => {
     const url = adm.fichaUrl || `${location.origin}/ficha`;
     try { await navigator.clipboard.writeText(url); toast('Link da ficha copiado.'); } catch { window.prompt('Copie o link da ficha:', url); }
+  });
+
+  /* ---------- Consentimento RGPD assinado no tablet ---------- */
+  const fmtLongDate = (iso) => new Date(iso).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' });
+  function renderConsent(c) {
+    const box = $('#cl-consent-body');
+    const k = c.consent;
+    const signBtn = (label, primary) => el('button', { type: 'button', class: `btn btn-small ${primary ? 'btn-primary' : 'btn-ghost'}`, onclick: () => openConsent(c) }, label);
+    if (!k) {
+      box.replaceChildren(el('p', { class: 'muted small anam-view-empty' }, 'Ainda não assinou o consentimento.'),
+        el('div', { class: 'anam-link-row' }, signBtn('Assinar no tablet', true),
+          el('span', { class: 'muted small' }, 'Abre o ecrã para a cliente ler, marcar o que autoriza e assinar com a caneta.')));
+      return;
+    }
+    const revokeBtn = el('button', { type: 'button', class: 'btn btn-small btn-danger', onclick: async () => {
+      if (!(await askConfirm({ title: 'Retirar o consentimento?', text: `A assinatura de ${k.signedName} deixa de estar em vigor. Use isto se a cliente pedir para retirar a autorização.`, ok: 'Retirar' }))) return;
+      try { await api(`/api/admin/clients/${encodeURIComponent(adm.clientKey)}/consent`, { method: 'DELETE' }); c.consent = null; renderConsent(c); toast('Consentimento retirado.'); }
+      catch (e) { toast(e.message, true); }
+    } }, 'Retirar');
+    box.replaceChildren(
+      el('p', { class: 'muted small anam-view-empty' }, `Assinado por ${k.signedName} a ${fmtLongDate(k.signedAt)}`),
+      el('ul', { class: 'consent-list' }, ...k.options.map((o) => el('li', { class: o.accepted ? 'ok' : 'no' }, el('span', { 'aria-hidden': 'true' }, o.accepted ? '✓' : '✕'), el('span', { class: 'sr-only' }, o.accepted ? 'Autorizou: ' : 'Não autorizou: '), o.label))),
+      el('details', { class: 'anam-details' }, el('summary', {}, 'Ver assinatura'), el('img', { class: 'consent-sig-img', src: k.signatureUrl, alt: `Assinatura de ${k.signedName}` })),
+      el('div', { class: 'anam-link-row' }, signBtn('Assinar de novo', false), revokeBtn));
+  }
+
+  /** Assinatura com caneta ou dedo: traço mais fino ou mais grosso conforme a pressão da caneta. */
+  const sigPad = { strokes: 0, last: null, ctx: null };
+  function sizeConsentCanvas() {
+    const cv = $('#consent-canvas');
+    const r = cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#2b1d14';
+    sigPad.ctx = ctx; sigPad.strokes = 0; sigPad.last = null;
+  }
+  (() => {
+    const cv = $('#consent-canvas');
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: e.pointerType === 'pen' && e.pressure ? 1.2 + e.pressure * 2.6 : 2.4 }; };
+    cv.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); cv.setPointerCapture(e.pointerId);
+      sigPad.last = pos(e);
+      const { ctx } = sigPad; ctx.beginPath(); ctx.arc(sigPad.last.x, sigPad.last.y, sigPad.last.w / 2, 0, Math.PI * 2); ctx.fillStyle = ctx.strokeStyle; ctx.fill();
+      sigPad.strokes++; $('#consent-error').hidden = true;
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!sigPad.last) return;
+      e.preventDefault();
+      for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) {
+        const p = pos(ev); const { ctx } = sigPad;
+        ctx.lineWidth = (sigPad.last.w + p.w) / 2;
+        ctx.beginPath(); ctx.moveTo(sigPad.last.x, sigPad.last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+        sigPad.last = p;
+      }
+    });
+    const end = () => { sigPad.last = null; };
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('pointerleave', end);
+    $('#consent-clear').addEventListener('click', sizeConsentCanvas);
+    $('#consent-cancel').addEventListener('click', () => $('#consent-dialog').close());
+    // Passo 1 → 2: valida as autorizações e o nome, e abre a assinatura em ecrã inteiro
+    $('#consent-next').addEventListener('click', () => {
+      const err = (m) => { $('#consent-error1').textContent = m; $('#consent-error1').hidden = false; };
+      if (!$('#consent-options').querySelector('input[value="dados"]').checked) return err('A primeira autorização é necessária para guardar a ficha.');
+      if ($('#consent-name').value.trim().length < 2) return err('Escreva o nome de quem assina.');
+      $('#consent-error1').hidden = true;
+      consentStep(2);
+    });
+    $('#consent-back').addEventListener('click', () => consentStep(1));
+  })();
+
+  let consentFor = null;
+  function consentStep(n) {
+    $('#consent-step1').hidden = n !== 1;
+    $('#consent-step2').hidden = n !== 2;
+    $('#consent-dialog').classList.toggle('consent-full', n === 2);
+    if (n === 2) {
+      $('#consent-who').textContent = $('#consent-name').value.trim().split(/\s+/)[0];
+      $('#consent-error').hidden = true;
+      requestAnimationFrame(sizeConsentCanvas);
+    } else $('#consent-dialog').scrollTop = 0;
+  }
+  async function openConsent(c) {
+    let f;
+    try { f = adm.consentForm || (adm.consentForm = await api('/api/admin/consent-form')); } catch (e) { toast(e.message, true); return; }
+    consentFor = c;
+    const first = String(c.name || '').trim().split(/\s+/)[0] || '';
+    $('#consent-intro').textContent = `${first ? `${first}, ` : ''}leia com calma e marque o que autoriza. A primeira é necessária para termos a sua ficha; as outras são opcionais.`;
+    const prev = new Set(c.consent ? c.consent.options.filter((o) => o.accepted).map((o) => o.id) : []);
+    $('#consent-options').replaceChildren(...f.options.map((o) => el('label', { class: 'consent-opt' },
+      el('input', { type: 'checkbox', value: o.id, ...(o.required || prev.has(o.id) ? { checked: '' } : {}) }),
+      el('span', {}, o.label, o.required ? el('em', { class: 'muted' }, ' (necessária)') : null))));
+    $('#consent-rights').textContent = f.rights;
+    $('#consent-name').value = c.name || '';
+    $('#consent-error1').hidden = true;
+    $('#consent-save').disabled = false;
+    $('#consent-dialog').showModal();
+    consentStep(1);
+  }
+  window.addEventListener('resize', () => { if ($('#consent-dialog').open && !$('#consent-step2').hidden && !sigPad.strokes) sizeConsentCanvas(); });
+  $('#consent-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = (m) => { $('#consent-error').textContent = m; $('#consent-error').hidden = false; };
+    const accepted = [...$('#consent-options').querySelectorAll('input:checked')].map((i) => i.value);
+    if (!accepted.includes('dados')) return err('A primeira autorização é necessária para guardar a ficha.');
+    if (!sigPad.strokes) return err('Falta assinar no espaço em branco.');
+    // Assinatura reduzida (no máximo 700 px de largura) para ficar leve
+    const cv = $('#consent-canvas');
+    const scale = Math.min(1, 700 / cv.width);
+    const out = document.createElement('canvas');
+    out.width = Math.round(cv.width * scale); out.height = Math.round(cv.height * scale);
+    out.getContext('2d').drawImage(cv, 0, 0, out.width, out.height);
+    const c = consentFor;
+    $('#consent-save').disabled = true;
+    try {
+      const { consent } = await api(`/api/admin/clients/${encodeURIComponent(adm.clientKey)}/consent`, { method: 'POST', body: { name: $('#consent-name').value, accepted, signature: out.toDataURL('image/png') } });
+      c.consent = consent;
+      $('#consent-dialog').close();
+      renderConsent(c);
+      toast('Consentimento assinado e guardado.');
+    } catch (e2) { err(e2.message); $('#consent-save').disabled = false; }
   });
 
   /* ---------- Fotos das visitas (evolução) ---------- */

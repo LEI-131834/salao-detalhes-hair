@@ -15,6 +15,7 @@ const reviews = require('../services/reviews');
 const clientEmails = require('../jobs/clientEmails');
 const clients = require('../services/clients');
 const anamneseSvc = require('../services/anamnese');
+const consent = require('../services/consent');
 const visitPhotos = require('../services/visitPhotos');
 const stock = require('../services/stock');
 const contactsImport = require('../services/contactsImport');
@@ -336,6 +337,7 @@ router.get('/clients/:key', async (req, res) => {
   const client = await clients.getClient(req.app.locals.db, req.params.key, { barberId: clientScope(req), now: clock.now() });
   const db = req.app.locals.db;
   res.json({ client: { ...client, loyalty: await loyalty.loyaltyForKey(db, req.params.key, clock.now()), anamnese: await anamneseSvc.latestForKey(db, req.params.key),
+    consent: await consent.currentForKey(db, req.params.key),
     // Link pessoal da ficha de anamnese: o que a cliente preencher fica sempre nesta ficha
     fichaUrl: `${config.baseUrl}/ficha/${await anamneseSvc.linkTokenFor(db, req.params.key, clock.now())}` } });
 });
@@ -343,6 +345,23 @@ router.put('/clients/:key/notes', async (req, res) => {
   await clientAccess(req, req.params.key);
   const b = req.body || {};
   res.json(await clients.setClientNotes(req.app.locals.db, req.params.key, { notes: b.notes, formula: b.formula, allergies: b.allergies }, clock.now()));
+});
+// Consentimento RGPD: o texto a mostrar no tablet, assinar, retirar e ver a assinatura
+router.get('/consent-form', (req, res) => { res.json(consent.form()); });
+router.post('/clients/:key/consent', async (req, res) => {
+  await clientAccess(req, req.params.key);
+  res.status(201).json({ consent: await consent.sign(req.app.locals.db, req.params.key, req.body, clock.now()) });
+});
+router.delete('/clients/:key/consent', async (req, res) => {
+  await clientAccess(req, req.params.key);
+  res.json({ consent: await consent.revoke(req.app.locals.db, req.params.key, clock.now()) });
+});
+router.get('/consents/:id/signature', async (req, res) => {
+  const sig = await consent.signatureOf(req.app.locals.db, idParam(req));
+  if (!sig) throw new HttpError(404, 'Assinatura não encontrada.');
+  await clientAccess(req, sig.clientKey);
+  res.set({ 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=86400' });
+  res.send(sig.bytes);
 });
 // Nota de uma visita (aparece no histórico da cliente)
 router.put('/bookings/:id/visit-note', async (req, res) => {

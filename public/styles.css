@@ -1584,3 +1584,30 @@ body:not(.plan-has-stock) .plan-stock { display: none !important; }
 .anam-link-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
 .anam-first { padding: 14px 16px; margin: 0 0 14px; font-size: .92rem; border-color: var(--accent-line); background: var(--accent-soft); }
+
+/* ---------- Consentimento RGPD (assinado no tablet) ---------- */
+.consent-list { list-style: none; margin: 8px 0 10px; padding: 0; display: grid; gap: 6px; font-size: .9rem; }
+.consent-list li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; }
+.consent-list li.ok > span:first-child { color: var(--accent, #9a7b3f); font-weight: 700; }
+.consent-list li.no { color: var(--muted); }
+.consent-sig-img { display: block; max-width: 100%; max-height: 140px; margin-top: 8px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.consent-dialog { width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 22px; }
+.consent-dialog .panel-title { margin: 0 0 6px; }
+.consent-intro { margin: 0 0 12px; }
+.consent-options { display: grid; gap: 10px; margin-bottom: 10px; }
+.consent-opt { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; font-weight: 400; line-height: 1.4; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); cursor: pointer; }
+.consent-opt input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent, #9a7b3f); }
+.consent-rights { margin: 0 0 12px; }
+.consent-sig-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 10px; }
+.consent-sig-head .link-btn { justify-self: start; padding: 8px 0; }
+.consent-sig-title { font: 500 1.25rem var(--serif, serif); text-align: center; }
+.consent-pad { position: relative; flex: 1; min-height: 260px; border: 1.5px dashed var(--line); border-radius: var(--radius-sm); background: #fff; }
+.consent-pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.consent-line { position: absolute; left: 6%; right: 6%; bottom: 28%; border-bottom: 1.5px solid #d9cbb4; pointer-events: none; }
+.consent-sig-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.consent-sig-actions .btn { min-height: 56px; font-size: 1.05rem; }
+/* Assinatura em ecrã inteiro (tablet na horizontal ou na vertical) */
+.consent-dialog.consent-full { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); overflow: hidden; }
+.consent-full #consent-form { height: 100%; }
+.consent-step2:not([hidden]) { display: flex; flex-direction: column; height: 100%; }
+#cl-consent .anam-details + .anam-link-row { margin-top: 10px; }

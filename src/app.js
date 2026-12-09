@@ -90,6 +90,7 @@ function createApp({ db }) {
   app.use(/^\/api\/admin\/bookings\/\d+\/photos$/, express.json({ limit: '1300kb' })); // fotos das visitas (base64)
   // Avisos da YCloud: a assinatura é calculada sobre o corpo exato, por isso guarda-se o corpo tal como chegou
   app.use('/api/ycloud', express.json({ limit: '64kb', verify: (req, _res, buf) => { req.rawBody = buf; } }));
+  app.use(/^\/api\/admin\/clients\/[^/]+\/consent$/, express.json({ limit: '300kb' })); // assinatura RGPD (PNG em base64)
   app.use('/api/ficha', express.json({ limit: '48kb' })); // ficha de anamnese (muitas respostas em texto)
   app.use(express.json({ limit: '10kb' }));
   app.use(express.urlencoded({ extended: false, limit: '10kb' }));

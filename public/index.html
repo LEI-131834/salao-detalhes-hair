@@ -632,6 +632,10 @@
               <span class="muted small">Só a quem precisa (ex.: terapias): abre o WhatsApp da cliente com a mensagem e o link prontos.</span>
             </div>
           </div>
+          <div class="card anam-notes" id="cl-consent">
+            <h3 class="cl-notes-title">Proteção de dados (RGPD)</h3>
+            <div id="cl-consent-body"></div>
+          </div>
           <form class="card form cl-notes" id="cl-notes-form" novalidate>
             <label for="cl-allergies" class="cl-notes-title">Alergias e cuidados</label>
             <textarea id="cl-allergies" rows="2" maxlength="600" placeholder="Ex.: alergia a tinta com PPD, couro cabeludo sensível"></textarea>
@@ -1020,6 +1024,40 @@
         <button type="submit" value="cancel" class="btn btn-ghost" id="wa-skip">Não enviar</button>
         <a class="btn btn-ghost" id="wa-sms" href="#" hidden>SMS</a>
         <a class="btn btn-primary" id="wa-send" href="#" target="_blank" rel="noopener noreferrer">Enviar no WhatsApp</a>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Consentimento RGPD: o salão passa o tablet à cliente, que marca o que autoriza e assina com a caneta ou o dedo -->
+  <dialog id="consent-dialog" class="consent-dialog" aria-labelledby="consent-title">
+    <form class="form" id="consent-form" novalidate>
+      <!-- Passo 1: ler e marcar o que autoriza -->
+      <div id="consent-step1">
+        <h2 id="consent-title" class="panel-title">Proteção dos seus dados</h2>
+        <p class="consent-intro" id="consent-intro"></p>
+        <div class="consent-options" id="consent-options"></div>
+        <p class="muted small consent-rights" id="consent-rights"></p>
+        <label for="consent-name">Nome de quem assina</label>
+        <input id="consent-name" type="text" maxlength="120" autocomplete="off">
+        <p class="form-error" id="consent-error1" role="alert" hidden></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-ghost" id="consent-cancel">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="consent-next">Assinar</button>
+        </div>
+      </div>
+      <!-- Passo 2: assinatura em ecrã inteiro -->
+      <div id="consent-step2" class="consent-step2" hidden>
+        <div class="consent-sig-head">
+          <button type="button" class="link-btn" id="consent-back">‹ Voltar</button>
+          <span class="consent-sig-title">Assine aqui, <span id="consent-who"></span></span>
+          <span></span>
+        </div>
+        <div class="consent-pad"><canvas id="consent-canvas" aria-label="Espaço para a assinatura"></canvas><span class="consent-line" aria-hidden="true"></span></div>
+        <p class="form-error" id="consent-error" role="alert" hidden></p>
+        <div class="consent-sig-actions">
+          <button type="button" class="btn btn-ghost" id="consent-clear">Repetir</button>
+          <button type="submit" class="btn btn-primary" id="consent-save">Confirmar</button>
+        </div>
       </div>
     </form>
   </dialog>

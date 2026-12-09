@@ -295,6 +295,10 @@ async function migrate(db) {
   await db.run('CREATE TABLE IF NOT EXISTS anamnese (id INTEGER PRIMARY KEY AUTOINCREMENT, client_key TEXT NOT NULL, answers TEXT NOT NULL, consent_at TEXT NOT NULL, created_at TEXT NOT NULL)');
   await db.run('CREATE INDEX IF NOT EXISTS idx_anamnese_client ON anamnese (client_key, id)');
   // Link pessoal da ficha de anamnese (um por cliente): o que for preenchido nele vai sempre para essa cliente
+  // Consentimento RGPD assinado no tablet (texto aceite + assinatura em PNG); o último por revogar é o que vale
+  await db.run(`CREATE TABLE IF NOT EXISTS client_consents (id INTEGER PRIMARY KEY AUTOINCREMENT, client_key TEXT NOT NULL, options TEXT NOT NULL,
+    text TEXT NOT NULL, signed_name TEXT NOT NULL, signature BLOB NOT NULL, signed_at TEXT NOT NULL, revoked_at TEXT)`);
+  await db.run('CREATE INDEX IF NOT EXISTS idx_consents_client ON client_consents (client_key, id)');
   await db.run('CREATE TABLE IF NOT EXISTS anamnese_links (token TEXT PRIMARY KEY, client_key TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL)');
   // Telemóvel e email de quem preencheu (para saber se já a preencheu quando volta a marcar)
   const anamCols = new Set((await db.all('PRAGMA table_info(anamnese)')).map((c) => c.name));
